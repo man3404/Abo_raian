@@ -1,0 +1,73 @@
+name: app_apple
+description: "تعريف عقارات مع Firebase"
+publish_to: 'none'
+version: 1.0.2+5
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+
+  firebase_core: ^3.8.0
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.6.0
+
+  firebase_messaging: ^15.2.10
+
+  flutter_local_notifications: ^17.2.1+2
+
+  local_auth: ^2.3.0
+
+  shared_preferences: ^2.5.3
+
+  flutter_secure_storage: ^9.2.2
+
+  excel: ^4.0.2
+
+  path_provider: ^2.1.5
+
+  universal_html: ^2.2.4
+  
+  open_file: ^3.5.10
+
+  uuid: ^4.5.1
+
+  intl: any
+
+  hijri: ^3.0.0
+
+  pdf: ^3.10.7
+
+  printing: ^5.12.0
+
+  url_launcher: ^6.3.2
+
+  device_info_plus: ^11.0.0
+
+  package_info_plus: ^8.0.2
+
+  flutter_hooks: ^0.20.5
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/building.png
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf

@@ -1,0 +1,12 @@
+M:\New\app_new\FirebaseApp\FirebaseApp\bin\Debug\FirebaseApp.exe.config
+M:\New\app_new\FirebaseApp\FirebaseApp\bin\Debug\FirebaseApp.exe
+M:\New\app_new\FirebaseApp\FirebaseApp\bin\Debug\FirebaseApp.pdb
+M:\New\app_new\FirebaseApp\FirebaseApp\bin\Debug\FirebaseApp.xml
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.vbproj.AssemblyReference.cache
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.Form1.resources
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.Resources.resources
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.vbproj.GenerateResource.cache
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.vbproj.CoreCompileInputs.cache
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.exe
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.xml
+M:\New\app_new\FirebaseApp\FirebaseApp\obj\Debug\FirebaseApp.pdb
