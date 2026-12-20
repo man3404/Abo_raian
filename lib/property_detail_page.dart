@@ -1,5 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:app_apple/edit_apartment_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -76,6 +80,16 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
     with SingleTickerProviderStateMixin {
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
+  // ── التقاط صورة الكرت ──
+  final Map<String, GlobalKey> _cardKeys = {};
+  GlobalKey _cardKey(String apartmentId) =>
+      _cardKeys.putIfAbsent(apartmentId, () => GlobalKey());
+
+  /// الكرت الجاري تصويره: تُعطى خلفيته لوناً ثابتاً أثناء الالتقاط فقط
+  /// (ValueNotifier بدل setState حتى لا تُعاد قراءة البيانات من Firestore)
+  final ValueNotifier<String?> _capturingId = ValueNotifier(null);
+  bool _sharing = false;
+
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -123,6 +137,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
   @override
   void dispose() {
     _animController.dispose();
+    _capturingId.dispose();
     super.dispose();
   }
 
@@ -509,6 +524,52 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
     final uri = Uri.parse('https://wa.me/$digits?text=$msg');
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) _showSnack('تعذر فتح واتساب', _C.redAccent);
+  }
+
+  // ─── التقاط صورة الكرت ومشاركتها ─────────────
+  // الجوال: نافذة المشاركة (واتساب، حفظ في الصور...)
+  // الويب: مشاركة إن دعمها المتصفح، وإلا تنزيل الصورة مباشرة
+  Future<void> _shareCardImage(String apartmentId, String aptNum) async {
+    if (_sharing) return;
+    _sharing = true;
+    try {
+      _capturingId.value = apartmentId;
+      await WidgetsBinding.instance.endOfFrame;
+
+      final ctx = _cardKeys[apartmentId]?.currentContext;
+      final boundary = ctx?.findRenderObject();
+      if (boundary is! RenderRepaintBoundary) {
+        throw Exception('الكرت غير ظاهر على الشاشة');
+      }
+
+      final ratio = MediaQuery.of(context).devicePixelRatio.clamp(2.0, 3.0);
+      final image = await boundary.toImage(pixelRatio: ratio);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) throw Exception('تعذر إنشاء الصورة');
+
+      // موضع الكرت (مطلوب لنافذة المشاركة على الآيباد)
+      final box = ctx!.findRenderObject() as RenderBox;
+      final origin = box.localToGlobal(Offset.zero) & box.size;
+
+      final name = 'apartment_${aptNum.isEmpty ? apartmentId : aptNum}_'
+          '${DateTime.now().millisecondsSinceEpoch}.png';
+
+      await SharePlus.instance.share(ShareParams(
+        files: [
+          XFile.fromData(data.buffer.asUint8List(),
+              mimeType: 'image/png', name: name),
+        ],
+        fileNameOverrides: [name],
+        text: '${widget.propertyName} - شقة رقم $aptNum',
+        sharePositionOrigin: origin,
+      ));
+    } catch (e) {
+      if (mounted) _showSnack('تعذر التقاط الصورة: $e', _C.redAccent);
+    } finally {
+      _capturingId.value = null;
+      _sharing = false;
+    }
   }
 
   void _showSnack(String msg, Color color) {
@@ -949,112 +1010,141 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── شريط الحالة العلوي ──
-                  Container(height: 4, color: tone.color),
+                  // ── الجزء الذي يظهر في الصورة (بدون شريط الأزرار) ──
+                  RepaintBoundary(
+                    key: _cardKey(apartmentId),
+                    child: ValueListenableBuilder<String?>(
+                      valueListenable: _capturingId,
+                      builder: (context, capturing, child) => Container(
+                        // شفاف عادةً (حتى يظهر تأثير الضغط) ولون الكرت أثناء التصوير
+                        color: capturing == apartmentId ? cardBg : null,
+                        child: child,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // ── شريط الحالة العلوي ──
+                          Container(height: 4, color: tone.color),
 
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // ── الرأس ──
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _aptBadge(aptNum, compact),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            hasTenant
+                                                ? (tenantName.isEmpty
+                                                    ? 'مستأجر'
+                                                    : tenantName)
+                                                : 'شقة شاغرة',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                                color: hasTenant
+                                                    ? _C.textDark
+                                                    : _C.textSub,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                height: 1.3),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          if (hasTenant && phone.isNotEmpty)
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(Icons.phone_rounded,
+                                                    size: 13,
+                                                    color: _C.textSub),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  phone,
+                                                  textDirection:
+                                                      TextDirection.ltr,
+                                                  style: const TextStyle(
+                                                      color: _C.textSub,
+                                                      fontSize: 12.5,
+                                                      fontWeight:
+                                                          FontWeight.w600),
+                                                ),
+                                              ],
+                                            )
+                                          else
+                                            Text(
+                                              hasTenant
+                                                  ? 'لا يوجد رقم جوال'
+                                                  : 'جاهزة للتأجير',
+                                              style: const TextStyle(
+                                                  color: _C.textSub,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _statusPill(tone),
+                                  ],
+                                ),
+
+                                // ── رقم العقد بعرض كامل ──
+                                if (contractNo.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  _contractBadge(contractNo),
+                                ],
+
+                                // ── لوحة الدفعة / نهاية العقد ──
+                                if (hasTenant && due != null) ...[
+                                  const SizedBox(height: 12),
+                                  _duePanel(due),
+                                ],
+
+                                // ── الإيجار + نوع الدفع ──
+                                if (tiles.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(child: tiles.first),
+                                      if (tiles.length > 1) ...[
+                                        const SizedBox(width: 8),
+                                        Expanded(child: tiles[1]),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+
+                                // ── عداد الكهرباء ──
+                                if (meterNo.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  _meterStrip(meterNo),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ── شريط الأزرار (خارج الصورة) ──
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // ── الرأس ──
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _aptBadge(aptNum, compact),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    hasTenant
-                                        ? (tenantName.isEmpty
-                                            ? 'مستأجر'
-                                            : tenantName)
-                                        : 'شقة شاغرة',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        color: hasTenant
-                                            ? _C.textDark
-                                            : _C.textSub,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.3),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  if (hasTenant && phone.isNotEmpty)
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(Icons.phone_rounded,
-                                            size: 13, color: _C.textSub),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          phone,
-                                          textDirection: TextDirection.ltr,
-                                          style: const TextStyle(
-                                              color: _C.textSub,
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      ],
-                                    )
-                                  else
-                                    Text(
-                                      hasTenant
-                                          ? 'لا يوجد رقم جوال'
-                                          : 'جاهزة للتأجير',
-                                      style: const TextStyle(
-                                          color: _C.textSub,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            _statusPill(tone),
-                          ],
-                        ),
-
-                        // ── رقم العقد بعرض كامل ──
-                        if (contractNo.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          _contractBadge(contractNo),
-                        ],
-
-                        // ── لوحة الدفعة / نهاية العقد ──
-                        if (hasTenant && due != null) ...[
-                          const SizedBox(height: 12),
-                          _duePanel(due),
-                        ],
-
-                        // ── الإيجار + نوع الدفع ──
-                        if (tiles.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Expanded(child: tiles.first),
-                              if (tiles.length > 1) ...[
-                                const SizedBox(width: 8),
-                                Expanded(child: tiles[1]),
-                              ],
-                            ],
-                          ),
-                        ],
-
-                        // ── عداد الكهرباء ──
-                        if (meterNo.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          _meterStrip(meterNo),
-                        ],
-
-                        // ── شريط الأزرار ──
                         Container(
                           height: 1,
-                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          margin: const EdgeInsets.only(bottom: 12),
                           color: isNeutral
                               ? _C.borderGray
                               : tone.color.withOpacity(0.20),
@@ -1428,6 +1518,13 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
     return Row(
       children: [
         if (primary != null) Expanded(child: primary) else const Spacer(),
+        const SizedBox(width: 8),
+        _actionBtn(
+          icon: Icons.photo_camera_rounded,
+          color: _C.navyIcon,
+          tooltip: 'مشاركة الكرت كصورة',
+          onTap: () => _shareCardImage(apartmentId, aptNum),
+        ),
         const SizedBox(width: 8),
         _actionBtn(
           icon: Icons.edit_rounded,
