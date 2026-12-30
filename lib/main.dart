@@ -18,6 +18,8 @@ import 'package:flutter/foundation.dart';
 import 'services/device_service.dart';
 import 'waiting_approval_page.dart';
 import 'services/activity_tracker.dart';
+import 'widgets/app_motion.dart';
+import 'widgets/mascan_logo.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -119,6 +121,15 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         primarySwatch: Colors.blue,
         fontFamily: 'Cairo',
+        // iOS يبقى على انتقاله الأصلي حتى تعمل إيماءة السحب للرجوع
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: AppPageTransitionsBuilder(),
+            TargetPlatform.windows: AppPageTransitionsBuilder(),
+            TargetPlatform.macOS: AppPageTransitionsBuilder(),
+            TargetPlatform.linux: AppPageTransitionsBuilder(),
+          },
+        ),
       ),
       themeMode: ThemeMode.system,
       localizationsDelegates: const [
@@ -214,12 +225,7 @@ class _AuthCheckerState extends State<AuthChecker> {
         // ⏳ تحميل
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: Color(0xff0f172a),
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
+          return const MascanSplash();
         }
 
         // ❌ غير مسجل دخول
@@ -244,12 +250,7 @@ class _AuthCheckerState extends State<AuthChecker> {
             // ⏳ جاري فحص الجهاز
 
             if (deviceSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                backgroundColor: Color(0xff0f172a),
-                body: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
+              return const MascanSplash();
             }
 
             // ⛔ الجهاز غير معتمد
@@ -266,12 +267,7 @@ class _AuthCheckerState extends State<AuthChecker> {
               future: _subscriptionFuture,
               builder: (context, subSnapshot) {
                 if (subSnapshot.connectionState == ConnectionState.waiting) {
-                  return const Scaffold(
-                    backgroundColor: Color(0xff0f172a),
-                    body: Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
+                  return const MascanSplash();
                 }
 
                 // ✅ الاشتراك فعال

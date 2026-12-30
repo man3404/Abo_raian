@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'widgets/app_motion.dart';
 
 class DuePaymentsPage extends StatefulWidget {
   const DuePaymentsPage({super.key});
@@ -120,104 +121,108 @@ class _DuePaymentsPageState extends State<DuePaymentsPage> {
                 return const SizedBox();
               }
 
-              return Column(
-                children: installments.map<Widget>((item) {
-                  final amount = item['amount']?.toString() ?? '0';
-
-                  final dueDate = item['dueDate'] ?? '';
-
-                  final isPaid = item['isPaid'] ?? false;
-
-                  String status = isPaid ? "مدفوع" : "مستحق";
-
-                  return Container(
-                    margin: const EdgeInsets.only(
-                      bottom: 18,
-                    ),
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xff1e293b),
-                          Color(0xff0f172a),
-                        ],
+              return FadeSlideIn(
+                id: docs[index].id,
+                index: index,
+                child: Column(
+                  children: installments.map<Widget>((item) {
+                    final amount = item['amount']?.toString() ?? '0';
+  
+                    final dueDate = item['dueDate'] ?? '';
+  
+                    final isPaid = item['isPaid'] ?? false;
+  
+                    String status = isPaid ? "مدفوع" : "مستحق";
+  
+                    return Container(
+                      margin: const EdgeInsets.only(
+                        bottom: 18,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.20),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: const Icon(
-                                Icons.payments_rounded,
-                                color: Colors.orange,
-                                size: 30,
-                              ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isPaid
-                                    ? Colors.green.withOpacity(0.15)
-                                    : Colors.orange.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: Text(
-                                status,
-                                style: TextStyle(
-                                  color: isPaid ? Colors.green : Colors.orange,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xff1e293b),
+                            Color(0xff0f172a),
                           ],
                         ),
-                        const SizedBox(height: 22),
-                        Text(
-                          "$amount ريال",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.20),
+                            blurRadius: 15,
+                            offset: const Offset(0, 8),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        infoRow(
-                          Icons.person_outline,
-                          tenantName,
-                        ),
-                        const SizedBox(height: 12),
-                        infoRow(
-                          Icons.home_work_outlined,
-                          "$propertyName - شقة $apartmentNumber",
-                        ),
-                        const SizedBox(height: 12),
-                        infoRow(
-                          Icons.calendar_month_outlined,
-                          dueDate,
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: const Icon(
+                                  Icons.payments_rounded,
+                                  color: Colors.orange,
+                                  size: 30,
+                                ),
+                              ),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isPaid
+                                      ? Colors.green.withOpacity(0.15)
+                                      : Colors.orange.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                child: Text(
+                                  status,
+                                  style: TextStyle(
+                                    color: isPaid ? Colors.green : Colors.orange,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          Text(
+                            "$amount ريال",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          infoRow(
+                            Icons.person_outline,
+                            tenantName,
+                          ),
+                          const SizedBox(height: 12),
+                          infoRow(
+                            Icons.home_work_outlined,
+                            "$propertyName - شقة $apartmentNumber",
+                          ),
+                          const SizedBox(height: 12),
+                          infoRow(
+                            Icons.calendar_month_outlined,
+                            dueDate,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
               );
             },
           );

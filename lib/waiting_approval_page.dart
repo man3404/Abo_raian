@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'home_page.dart';
 import 'services/device_service.dart';
+import 'widgets/app_motion.dart';
 
 class WaitingApprovalPage extends StatelessWidget {
   const WaitingApprovalPage({super.key});
@@ -105,13 +106,16 @@ class WaitingApprovalPage extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.08),
-                          shape: BoxShape.circle,
+                      PulseRings(
+                        size: 190,
+                        child: Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const CircularProgressIndicator(),
                         ),
-                        child: const CircularProgressIndicator(),
                       ),
                       const SizedBox(height: 30),
                       const Text(

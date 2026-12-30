@@ -18,21 +18,58 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="إدارة العقارات والعقود والدفعات">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="app_new">
+  <meta name="apple-mobile-web-app-title" content="MASCAN">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>app_new</title>
+  <title>MASCAN - إدارة العقارات</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin: 0; background: #1A2744; }
+    #splash { position: fixed; inset: 0; display: grid; place-items: center; background: #1A2744; transition: opacity .35s ease; }
+    #splash.done { opacity: 0; pointer-events: none; }
+    #splash svg { width: 148px; height: 148px; }
+    #splash .line { fill: none; stroke-width: 8.5; stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 1s ease-in-out forwards; }
+    #splash .gold { animation-delay: .4s; }
+    #splash .door { transform: scaleY(0); transform-origin: 50px 78px; animation: grow .45s cubic-bezier(.34, 1.56, .64, 1) 1.15s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes grow { to { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .line { animation: none; stroke-dashoffset: 0; }
+      #splash .door { animation: none; transform: none; }
+    }
+  </style>
 </head>
 <body>
+  <!-- يظهر أثناء تحميل التطبيق ويختفي مع أول إطار من Flutter -->
+  <div id="splash" role="img" aria-label="MASCAN">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="30" x2="82" y2="78">
+          <stop offset="0" stop-color="#F0D690"/>
+          <stop offset=".5" stop-color="#D4AF37"/>
+          <stop offset="1" stop-color="#B8891F"/>
+        </linearGradient>
+      </defs>
+      <path class="line gold" pathLength="100" stroke="url(#g)" d="M78 78V52L61 35L44 52"/>
+      <path class="line" pathLength="100" stroke="#fff" d="M22 78V40L39 23L59 43"/>
+      <path class="door" fill="url(#g)" d="M43 78V65a7 7 0 0 1 14 0V78z"/>
+    </svg>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      splash.classList.add('done');
+      setTimeout(function () { splash.remove(); }, 400);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

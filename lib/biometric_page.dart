@@ -5,6 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'home_page.dart';
 import 'login_page.dart';
+import 'widgets/app_motion.dart';
+import 'widgets/mascan_logo.dart';
 
 class BiometricPage extends StatefulWidget {
   const BiometricPage({super.key});
@@ -90,12 +92,7 @@ class _BiometricPageState extends State<BiometricPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        backgroundColor: Color(0xff0f172a),
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const MascanSplash();
     }
 
     return Scaffold(
@@ -106,10 +103,12 @@ class _BiometricPageState extends State<BiometricPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.fingerprint,
-              color: Colors.amber,
-              size: 110,
+            const PulseRings(
+              child: Icon(
+                Icons.fingerprint,
+                color: Colors.amber,
+                size: 110,
+              ),
             ),
             const SizedBox(height: 25),
             const Text(

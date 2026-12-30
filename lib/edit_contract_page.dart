@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:hijri/hijri_calendar.dart';
+import 'widgets/form_grid.dart';
 
 // ─── ألوان الثيم الأبيض والذهبي ──────────────
 class _C {
@@ -95,8 +96,10 @@ class _EditContractPageState extends State<EditContractPage> {
     _useHijri = widget.data['calendarType'] == 'hijri';
 
     if (widget.data['installments'] != null) {
-      _installments =
-          List<Map<String, dynamic>>.from(widget.data['installments']);
+      // نسخة مستقلة حتى لا تتغير البيانات الأصلية قبل الحفظ
+      _installments = (widget.data['installments'] as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
     } else {
       _convertOldContractToInstallments();
     }
@@ -751,6 +754,8 @@ class _EditContractPageState extends State<EditContractPage> {
         setState(() {
           _contractDateController.text = _hijriToString(picked);
           _updateEndDate();
+          // ✅ تواريخ الدفعات تتبع تاريخ العقد تلقائياً
+          _autoFillInstallmentDates();
         });
     } else {
       final picked = await showDatePicker(
@@ -763,6 +768,8 @@ class _EditContractPageState extends State<EditContractPage> {
       if (picked != null) {
         _contractDateController.text = DateFormat('yyyy-MM-dd').format(picked);
         _updateEndDate();
+        // ✅ تواريخ الدفعات تتبع تاريخ العقد تلقائياً
+        _autoFillInstallmentDates();
       }
     }
   }
@@ -901,45 +908,50 @@ class _EditContractPageState extends State<EditContractPage> {
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                // textDirection: TextDirection.rtl,
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: _C.surfaceGray,
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: _C.borderGray),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Row(
+                    // textDirection: TextDirection.rtl,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: _C.surfaceGray,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: _C.borderGray),
+                          ),
+                          child: const Icon(Icons.arrow_back_ios_new_rounded,
+                              color: _C.textBody, size: 17),
+                        ),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
-                          color: _C.textBody, size: 17),
-                    ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Text("تعديل العقد",
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                                color: _C.textDark,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                            color: _C.goldPrimary,
+                            borderRadius: BorderRadius.circular(11),
+                            boxShadow: [
+                              BoxShadow(
+                                  color: _C.goldPrimary.withOpacity(0.35),
+                                  blurRadius: 10)
+                            ]),
+                        child: const Icon(Icons.edit_rounded,
+                            color: _C.goldText, size: 19),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Text("تعديل العقد",
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                            color: _C.textDark,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800)),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                        color: _C.goldPrimary,
-                        borderRadius: BorderRadius.circular(11),
-                        boxShadow: [
-                          BoxShadow(
-                              color: _C.goldPrimary.withOpacity(0.35),
-                              blurRadius: 10)
-                        ]),
-                    child: const Icon(Icons.edit_rounded,
-                        color: _C.goldText, size: 19),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -951,568 +963,583 @@ class _EditContractPageState extends State<EditContractPage> {
           key: _formKey,
           child: ListView(
             children: [
-              // ── بطاقة الفورم ──
-              Container(
-                decoration: BoxDecoration(
-                  color: _C.whiteCard,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: _C.borderGray),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withOpacity(0.06),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6))
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // رأس البطاقة
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                            color: _C.goldPrimary,
-                            borderRadius: BorderRadius.circular(14),
+                        // ── بطاقة الفورم ──
+                        Container(
+                          decoration: BoxDecoration(
+                            color: _C.whiteCard,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: _C.borderGray),
                             boxShadow: [
                               BoxShadow(
-                                  color: _C.goldPrimary.withOpacity(0.35),
-                                  blurRadius: 12)
-                            ]),
-                        child: const Icon(Icons.edit_document,
-                            size: 32, color: _C.goldText),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text("تعديل عقد الإيجار",
-                          style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: _C.textDark)),
-                      const SizedBox(height: 4),
-                      Divider(color: _C.borderGray, thickness: 1),
-                      const SizedBox(height: 16),
-
-                      // رقم العقد
-                      _buildField(
-                          controller: _contractNumberController,
-                          label: "رقم العقد",
-                          icon: Icons.numbers,
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "مطلوب" : null),
-                      const SizedBox(height: 12),
-
-                      // مدة العقد
-                      _buildDropdown<String>(
-                        label: "مدة العقد",
-                        icon: Icons.timer,
-                        value: _contractDuration,
-                        items: const [
-                          "سنة",
-                          "سنتين",
-                          "3 سنوات",
-                          "4 سنوات",
-                          "5 سنوات",
-                          "بالأيام",
-                          "بالأشهر"
-                        ],
-                        onChanged: (v) async {
-                          if (v == null) return;
-                          if (v == "بالأيام" || v == "بالأشهر") {
-                            final value = await _showDurationInputDialog(v);
-                            if (value != null && value > 0) {
-                              setState(() {
-                                _contractDuration = v;
-                                _customDurationValue = value;
-                                _customDurationUnit =
-                                    v == "بالأيام" ? "days" : "months";
-                                _updateEndDate();
-                                _updateInstallmentsByRentType();
-                              });
-                            }
-                          } else {
-                            setState(() {
-                              _contractDuration = v;
-                              _customDurationValue = null;
-                              _customDurationUnit = null;
-                              _updateEndDate();
-                              _updateInstallmentsByRentType();
-                            });
-                          }
-                        },
-                        validator: (v) => v == null ? "اختر مدة العقد" : null,
-                      ),
-                      if ((_contractDuration == "بالأيام" ||
-                              _contractDuration == "بالأشهر") &&
-                          _customDurationValue != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              _contractDuration == "بالأيام"
-                                  ? "المدة المحددة: $_customDurationValue يوم"
-                                  : "المدة المحددة: $_customDurationValue شهر",
-                              style: const TextStyle(
-                                color: _C.textSub,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
+                                  color: Colors.black.withOpacity(0.06),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6))
+                            ],
                           ),
-                        ),
-                      const SizedBox(height: 12),
-
-                      // اسم المستأجر
-                      _buildField(
-                          controller: _tenantNameController,
-                          label: "اسم المستأجر",
-                          icon: Icons.person,
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "مطلوب" : null),
-                      const SizedBox(height: 12),
-
-                      // الإيجار الأساسي
-                      _buildField(
-                          controller: _rentAmountController,
-                          label: "الإيجار الأساسي",
-                          icon: Icons.money,
-                          keyboardType: TextInputType.number,
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "مطلوب" : null),
-                      const SizedBox(height: 12),
-
-                      // نوع الإيجار
-                      _buildDropdown<String>(
-                        label: "نوع الإيجار",
-                        icon: Icons.trending_up,
-                        value: _rentType,
-                        items: const [
-                          "سنوي",
-                          "نصف سنوي",
-                          "ربع سنوي",
-                          "ثلث سنوي",
-                          "شهري",
-                          "يومي"
-                        ],
-                        onChanged: (v) => setState(() {
-                          _rentType = v;
-                          _updateInstallmentsByRentType();
-                        }),
-                        validator: (v) => v == null ? "اختر نوع الإيجار" : null,
-                      ),
-                      const SizedBox(height: 12),
-
-                      // اختيار التقويم
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _C.surfaceGray,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: _C.borderGray),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.date_range, color: _C.goldPrimary),
-                            const SizedBox(width: 8),
-                            const Expanded(
-                                child: Text("التقويم المستخدم للعقد",
-                                    overflow: TextOverflow.ellipsis,
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              children: [
+                                // رأس البطاقة
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                      color: _C.goldPrimary,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: _C.goldPrimary.withOpacity(0.35),
+                                            blurRadius: 12)
+                                      ]),
+                                  child: const Icon(Icons.edit_document,
+                                      size: 32, color: _C.goldText),
+                                ),
+                                const SizedBox(height: 10),
+                                const Text("تعديل عقد الإيجار",
                                     style: TextStyle(
-                                        color: _C.textBody,
-                                        fontWeight: FontWeight.w500))),
-                            SegmentedButton<bool>(
-                              segments: const [
-                                ButtonSegment(
-                                    value: false, label: Text("ميلادي")),
-                                ButtonSegment(value: true, label: Text("هجري")),
-                              ],
-                              selected: {_useHijri},
-                              onSelectionChanged: (s) => setState(() {
-                                _useHijri = s.first;
-                                _updateEndDate();
-                              }),
-                              style: ButtonStyle(
-                                backgroundColor:
-                                    WidgetStateProperty.resolveWith((states) =>
-                                        states.contains(WidgetState.selected)
-                                            ? _C.goldPrimary
-                                            : _C.whiteCard),
-                                foregroundColor:
-                                    WidgetStateProperty.resolveWith((states) =>
-                                        states.contains(WidgetState.selected)
-                                            ? _C.goldText
-                                            : _C.textBody),
-                                visualDensity: const VisualDensity(
-                                    horizontal: -2, vertical: -2),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                        color: _C.textDark)),
+                                const SizedBox(height: 4),
+                                Divider(color: _C.borderGray, thickness: 1),
+                                const SizedBox(height: 16),
 
-                      // تاريخ العقد
-                      _buildField(
-                        controller: _contractDateController,
-                        label: _useHijri
-                            ? "تاريخ العقد (هجري)"
-                            : "تاريخ العقد (ميلادي)",
-                        icon: Icons.calendar_today,
-                        readOnly: true,
-                        onTap: _selectContractDate,
-                        suffixIcon: IconButton(
-                            icon: const Icon(Icons.edit_calendar,
-                                color: _C.goldPrimary),
-                            onPressed: _selectContractDate),
-                        validator: (v) =>
-                            v == null || v.isEmpty ? "مطلوب" : null,
-                      ),
-                      const SizedBox(height: 12),
-
-                      // تاريخ الانتهاء (للقراءة فقط)
-                      _buildField(
-                        controller: _endDateController,
-                        label: _useHijri
-                            ? "تاريخ الانتهاء (هجري)"
-                            : "تاريخ الانتهاء (ميلادي)",
-                        icon: Icons.event_rounded,
-                        readOnly: true,
-                        filled: true,
-                        fillColor: _C.surfaceGray,
-                      ),
-                      const SizedBox(height: 18),
-
-                      // ── قسم الأقساط ──
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: _addInstallment,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 7),
-                              decoration: BoxDecoration(
-                                color: _C.goldPrimary.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                    color: _C.goldPrimary.withOpacity(0.35)),
-                              ),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                // الحقول: عمود على الجوال وعمودان على الشاشات الكبيرة
+                                FormGrid(
                                   children: [
-                                    const Icon(Icons.add_circle,
-                                        color: _C.goldPrimary, size: 18),
-                                    const SizedBox(width: 4),
-                                    const Text("إضافة قسط",
+                                    // رقم العقد
+                                    _buildField(
+                                        controller: _contractNumberController,
+                                        label: "رقم العقد",
+                                        icon: Icons.numbers,
+                                        validator: (v) =>
+                                            v == null || v.isEmpty ? "مطلوب" : null),
+
+                                    // مدة العقد
+                                    Column(
+                                      children: [
+                                        _buildDropdown<String>(
+                                          label: "مدة العقد",
+                                          icon: Icons.timer,
+                                          value: _contractDuration,
+                                          items: const [
+                                            "سنة",
+                                            "سنتين",
+                                            "3 سنوات",
+                                            "4 سنوات",
+                                            "5 سنوات",
+                                            "بالأيام",
+                                            "بالأشهر"
+                                          ],
+                                          onChanged: (v) async {
+                                            if (v == null) return;
+                                            if (v == "بالأيام" || v == "بالأشهر") {
+                                              final value = await _showDurationInputDialog(v);
+                                              if (value != null && value > 0) {
+                                                setState(() {
+                                                  _contractDuration = v;
+                                                  _customDurationValue = value;
+                                                  _customDurationUnit =
+                                                      v == "بالأيام" ? "days" : "months";
+                                                  _updateEndDate();
+                                                  _updateInstallmentsByRentType();
+                                                });
+                                              }
+                                            } else {
+                                              setState(() {
+                                                _contractDuration = v;
+                                                _customDurationValue = null;
+                                                _customDurationUnit = null;
+                                                _updateEndDate();
+                                                _updateInstallmentsByRentType();
+                                              });
+                                            }
+                                          },
+                                          validator: (v) => v == null ? "اختر مدة العقد" : null,
+                                        ),
+                                        if ((_contractDuration == "بالأيام" ||
+                                                _contractDuration == "بالأشهر") &&
+                                            _customDurationValue != null)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 8),
+                                            child: Align(
+                                              alignment: Alignment.centerRight,
+                                              child: Text(
+                                                _contractDuration == "بالأيام"
+                                                    ? "المدة المحددة: $_customDurationValue يوم"
+                                                    : "المدة المحددة: $_customDurationValue شهر",
+                                                style: const TextStyle(
+                                                  color: _C.textSub,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+
+                                    // اسم المستأجر
+                                    _buildField(
+                                        controller: _tenantNameController,
+                                        label: "اسم المستأجر",
+                                        icon: Icons.person,
+                                        validator: (v) =>
+                                            v == null || v.isEmpty ? "مطلوب" : null),
+
+                                    // الإيجار الأساسي
+                                    _buildField(
+                                        controller: _rentAmountController,
+                                        label: "الإيجار الأساسي",
+                                        icon: Icons.money,
+                                        keyboardType: TextInputType.number,
+                                        validator: (v) =>
+                                            v == null || v.isEmpty ? "مطلوب" : null),
+
+                                    // نوع الإيجار
+                                    _buildDropdown<String>(
+                                      label: "نوع الإيجار",
+                                      icon: Icons.trending_up,
+                                      value: _rentType,
+                                      items: const [
+                                        "سنوي",
+                                        "نصف سنوي",
+                                        "ربع سنوي",
+                                        "ثلث سنوي",
+                                        "شهري",
+                                        "يومي"
+                                      ],
+                                      onChanged: (v) => setState(() {
+                                        _rentType = v;
+                                        _updateInstallmentsByRentType();
+                                      }),
+                                      validator: (v) => v == null ? "اختر نوع الإيجار" : null,
+                                    ),
+
+                                    // اختيار التقويم
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: _C.surfaceGray,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: _C.borderGray),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.date_range, color: _C.goldPrimary),
+                                          const SizedBox(width: 8),
+                                          const Expanded(
+                                              child: Text("التقويم المستخدم للعقد",
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                      color: _C.textBody,
+                                                      fontWeight: FontWeight.w500))),
+                                          SegmentedButton<bool>(
+                                            segments: const [
+                                              ButtonSegment(
+                                                  value: false, label: Text("ميلادي")),
+                                              ButtonSegment(value: true, label: Text("هجري")),
+                                            ],
+                                            selected: {_useHijri},
+                                            onSelectionChanged: (s) => setState(() {
+                                              _useHijri = s.first;
+                                              _updateEndDate();
+                                            }),
+                                            style: ButtonStyle(
+                                              backgroundColor:
+                                                  WidgetStateProperty.resolveWith((states) =>
+                                                      states.contains(WidgetState.selected)
+                                                          ? _C.goldPrimary
+                                                          : _C.whiteCard),
+                                              foregroundColor:
+                                                  WidgetStateProperty.resolveWith((states) =>
+                                                      states.contains(WidgetState.selected)
+                                                          ? _C.goldText
+                                                          : _C.textBody),
+                                              visualDensity: const VisualDensity(
+                                                  horizontal: -2, vertical: -2),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    // تاريخ العقد
+                                    _buildField(
+                                      controller: _contractDateController,
+                                      label: _useHijri
+                                          ? "تاريخ العقد (هجري)"
+                                          : "تاريخ العقد (ميلادي)",
+                                      icon: Icons.calendar_today,
+                                      readOnly: true,
+                                      onTap: _selectContractDate,
+                                      suffixIcon: IconButton(
+                                          icon: const Icon(Icons.edit_calendar,
+                                              color: _C.goldPrimary),
+                                          onPressed: _selectContractDate),
+                                      validator: (v) =>
+                                          v == null || v.isEmpty ? "مطلوب" : null,
+                                    ),
+
+                                    // تاريخ الانتهاء (للقراءة فقط)
+                                    _buildField(
+                                      controller: _endDateController,
+                                      label: _useHijri
+                                          ? "تاريخ الانتهاء (هجري)"
+                                          : "تاريخ الانتهاء (ميلادي)",
+                                      icon: Icons.event_rounded,
+                                      readOnly: true,
+                                      filled: true,
+                                      fillColor: _C.surfaceGray,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 18),
+
+                                // ── قسم الأقساط ──
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: _addInstallment,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 7),
+                                        decoration: BoxDecoration(
+                                          color: _C.goldPrimary.withOpacity(0.12),
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(
+                                              color: _C.goldPrimary.withOpacity(0.35)),
+                                        ),
+                                        child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.add_circle,
+                                                  color: _C.goldPrimary, size: 18),
+                                              const SizedBox(width: 4),
+                                              const Text("إضافة قسط",
+                                                  style: TextStyle(
+                                                      color: _C.goldPrimary,
+                                                      fontWeight: FontWeight.w700,
+                                                      fontSize: 13)),
+                                            ]),
+                                      ),
+                                    ),
+                                    const Text("تواريخ الاستحقاق والأقساط",
                                         style: TextStyle(
-                                            color: _C.goldPrimary,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 13)),
-                                  ]),
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800,
+                                            color: _C.textDark)),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+
+                                FormGrid(
+                                  minItemWidth: 320,
+                                  maxColumns: 3,
+                                  children: List.generate(_installments.length, (index) {
+                                    final isPaid = _installments[index]['isPaid'] == true;
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        color: _C.surfaceGray,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                            color: isPaid
+                                                ? _C.greenAccent.withOpacity(0.35)
+                                                : _C.borderGray),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                // رقم القسط
+                                                Container(
+                                                  width: 40,
+                                                  height: 40,
+                                                  decoration: BoxDecoration(
+                                                    color: isPaid
+                                                        ? _C.greenAccent
+                                                        : _C.orangeAccent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(20),
+                                                  ),
+                                                  child: Center(
+                                                      child: Text("${index + 1}",
+                                                          style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontWeight:
+                                                                  FontWeight.bold))),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: TextFormField(
+                                                    decoration: InputDecoration(
+                                                      labelText:
+                                                          "تاريخ الاستحقاق ${index + 1}",
+                                                      labelStyle: const TextStyle(
+                                                          color: _C.textSub,
+                                                          fontSize: 13),
+                                                      hintText: _useHijri
+                                                          ? "dd/mm/yyyy هجري"
+                                                          : "yyyy-MM-dd ميلادي",
+                                                      border: OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(12)),
+                                                      enabledBorder: OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(12),
+                                                          borderSide: const BorderSide(
+                                                              color: _C.borderGray)),
+                                                      focusedBorder: OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(12),
+                                                          borderSide: const BorderSide(
+                                                              color: _C.goldPrimary,
+                                                              width: 1.5)),
+                                                      filled: true,
+                                                      fillColor: _C.whiteCard,
+                                                      suffixIcon: IconButton(
+                                                        icon: const Icon(
+                                                            Icons.calendar_today,
+                                                            color: _C.goldPrimary,
+                                                            size: 18),
+                                                        onPressed: () =>
+                                                            _selectInstallmentDate(index),
+                                                      ),
+                                                    ),
+                                                    // ✅ بدل إنشاء Controller جديد في كل build (تسريب ذاكرة)
+                                                    key: ValueKey(
+                                                        'due_${index}_${_installments[index]['dueDate']}'),
+                                                    initialValue: _installments[index]
+                                                        ['dueDate'],
+                                                    readOnly: true,
+                                                    onTap: () =>
+                                                        _selectInstallmentDate(index),
+                                                    validator: (v) =>
+                                                        v == null || v.isEmpty
+                                                            ? "مطلوب"
+                                                            : null,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 10),
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: TextFormField(
+                                                    decoration: InputDecoration(
+                                                      labelText: "المبلغ",
+                                                      labelStyle: const TextStyle(
+                                                          color: _C.textSub,
+                                                          fontSize: 13),
+                                                      border: OutlineInputBorder(
+                                                          borderRadius:
+                                                              const BorderRadius.all(
+                                                                  Radius.circular(12))),
+                                                      enabledBorder: OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(12),
+                                                          borderSide: const BorderSide(
+                                                              color: _C.borderGray)),
+                                                      focusedBorder: OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(12),
+                                                          borderSide: const BorderSide(
+                                                              color: _C.goldPrimary,
+                                                              width: 1.5)),
+                                                      filled: true,
+                                                      fillColor: _C.whiteCard,
+                                                      prefixIcon: const Icon(
+                                                          Icons.attach_money,
+                                                          color: _C.goldPrimary),
+                                                    ),
+                                                    initialValue: _installments[index]
+                                                        ['amount'],
+                                                    keyboardType: TextInputType.number,
+                                                    style: const TextStyle(
+                                                        color: _C.textDark,
+                                                        fontWeight: FontWeight.w600),
+                                                    onChanged: (val) =>
+                                                        _installments[index]['amount'] =
+                                                            val,
+                                                    validator: (v) =>
+                                                        v == null || v.isEmpty
+                                                            ? "مطلوب"
+                                                            : null,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                if (_installments[index]['isPaid'] !=
+                                                    null)
+                                                  GestureDetector(
+                                                    onTap: () => setState(() {
+                                                      _installments[index]['isPaid'] =
+                                                          !(_installments[index]
+                                                                  ['isPaid'] ??
+                                                              false);
+                                                    }),
+                                                    child: Container(
+                                                      padding: const EdgeInsets.all(9),
+                                                      decoration: BoxDecoration(
+                                                        color: isPaid
+                                                            ? _C.greenAccent
+                                                                .withOpacity(0.12)
+                                                            : _C.surfaceGray,
+                                                        borderRadius:
+                                                            BorderRadius.circular(10),
+                                                        border: Border.all(
+                                                            color: isPaid
+                                                                ? _C.greenAccent
+                                                                    .withOpacity(0.35)
+                                                                : _C.borderGray),
+                                                      ),
+                                                      child: Icon(
+                                                        isPaid
+                                                            ? Icons.paid
+                                                            : Icons.payment_outlined,
+                                                        color: isPaid
+                                                            ? _C.greenAccent
+                                                            : _C.textSub,
+                                                        size: 20,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                const SizedBox(width: 4),
+                                                GestureDetector(
+                                                  onTap: () => _removeInstallment(index),
+                                                  child: Container(
+                                                    padding: const EdgeInsets.all(9),
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          _C.redAccent.withOpacity(0.09),
+                                                      borderRadius:
+                                                          BorderRadius.circular(10),
+                                                      border: Border.all(
+                                                          color: _C.redAccent
+                                                              .withOpacity(0.25)),
+                                                    ),
+                                                    child: const Icon(
+                                                        Icons.delete_outline,
+                                                        color: _C.redAccent,
+                                                        size: 20),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                                const SizedBox(height: 12),
+
+                                // الجوال
+                                _buildField(
+                                    controller: _phoneController,
+                                    label: "الجوال",
+                                    icon: Icons.phone,
+                                    keyboardType: TextInputType.phone,
+                                    validator: (v) =>
+                                        v == null || v.isEmpty ? "مطلوب" : null),
+                                const SizedBox(height: 12),
+
+                                // ملاحظات
+                                _buildNotesSection(),
+                              ],
                             ),
                           ),
-                          const Text("تواريخ الاستحقاق والأقساط",
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: _C.textDark)),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
+                        ),
 
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _installments.length,
-                        itemBuilder: (context, index) {
-                          final isPaid = _installments[index]['isPaid'] == true;
-                          return Container(
-                            margin: const EdgeInsets.symmetric(vertical: 6),
-                            decoration: BoxDecoration(
-                              color: _C.surfaceGray,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                  color: isPaid
-                                      ? _C.greenAccent.withOpacity(0.35)
-                                      : _C.borderGray),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      // رقم القسط
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: isPaid
-                                              ? _C.greenAccent
-                                              : _C.orangeAccent,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Center(
-                                            child: Text("${index + 1}",
-                                                style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontWeight:
-                                                        FontWeight.bold))),
+                        const SizedBox(height: 20),
+
+                        // ── أزرار الحفظ والإلغاء ──
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: _isLoading ? null : () => Navigator.pop(context),
+                                    child: Container(
+                                      height: 52,
+                                      decoration: BoxDecoration(
+                                        color: _C.whiteCard,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                            color: _C.redAccent.withOpacity(0.40),
+                                            width: 1.5),
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: TextFormField(
-                                          decoration: InputDecoration(
-                                            labelText:
-                                                "تاريخ الاستحقاق ${index + 1}",
-                                            labelStyle: const TextStyle(
-                                                color: _C.textSub,
-                                                fontSize: 13),
-                                            hintText: _useHijri
-                                                ? "dd/mm/yyyy هجري"
-                                                : "yyyy-MM-dd ميلادي",
-                                            border: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12)),
-                                            enabledBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                borderSide: const BorderSide(
-                                                    color: _C.borderGray)),
-                                            focusedBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                borderSide: const BorderSide(
-                                                    color: _C.goldPrimary,
-                                                    width: 1.5)),
-                                            filled: true,
-                                            fillColor: _C.whiteCard,
-                                            suffixIcon: IconButton(
-                                              icon: const Icon(
-                                                  Icons.calendar_today,
-                                                  color: _C.goldPrimary,
-                                                  size: 18),
-                                              onPressed: () =>
-                                                  _selectInstallmentDate(index),
-                                            ),
-                                          ),
-                                          // ✅ بدل إنشاء Controller جديد في كل build (تسريب ذاكرة)
-                                          key: ValueKey(
-                                              'due_${index}_${_installments[index]['dueDate']}'),
-                                          initialValue: _installments[index]
-                                              ['dueDate'],
-                                          readOnly: true,
-                                          onTap: () =>
-                                              _selectInstallmentDate(index),
-                                          validator: (v) =>
-                                              v == null || v.isEmpty
-                                                  ? "مطلوب"
-                                                  : null,
-                                        ),
-                                      ),
-                                    ],
+                                      child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.cancel_outlined,
+                                                color: _C.redAccent, size: 18),
+                                            const SizedBox(width: 6),
+                                            Text("إلغاء",
+                                                style: TextStyle(
+                                                    color: _C.redAccent,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 15)),
+                                          ]),
+                                    ),
                                   ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextFormField(
-                                          decoration: InputDecoration(
-                                            labelText: "المبلغ",
-                                            labelStyle: const TextStyle(
-                                                color: _C.textSub,
-                                                fontSize: 13),
-                                            border: OutlineInputBorder(
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                        Radius.circular(12))),
-                                            enabledBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                borderSide: const BorderSide(
-                                                    color: _C.borderGray)),
-                                            focusedBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                borderSide: const BorderSide(
-                                                    color: _C.goldPrimary,
-                                                    width: 1.5)),
-                                            filled: true,
-                                            fillColor: _C.whiteCard,
-                                            prefixIcon: const Icon(
-                                                Icons.attach_money,
-                                                color: _C.goldPrimary),
-                                          ),
-                                          initialValue: _installments[index]
-                                              ['amount'],
-                                          keyboardType: TextInputType.number,
-                                          style: const TextStyle(
-                                              color: _C.textDark,
-                                              fontWeight: FontWeight.w600),
-                                          onChanged: (val) =>
-                                              _installments[index]['amount'] =
-                                                  val,
-                                          validator: (v) =>
-                                              v == null || v.isEmpty
-                                                  ? "مطلوب"
-                                                  : null,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      if (_installments[index]['isPaid'] !=
-                                          null)
-                                        GestureDetector(
-                                          onTap: () => setState(() {
-                                            _installments[index]['isPaid'] =
-                                                !(_installments[index]
-                                                        ['isPaid'] ??
-                                                    false);
-                                          }),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _isLoading
+                                      ? const Center(
+                                          child: CircularProgressIndicator(
+                                              color: _C.goldPrimary, strokeWidth: 2.5))
+                                      : GestureDetector(
+                                          onTap: _updateContract,
                                           child: Container(
-                                            padding: const EdgeInsets.all(9),
+                                            height: 52,
                                             decoration: BoxDecoration(
-                                              color: isPaid
-                                                  ? _C.greenAccent
-                                                      .withOpacity(0.12)
-                                                  : _C.surfaceGray,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                  color: isPaid
-                                                      ? _C.greenAccent
-                                                          .withOpacity(0.35)
-                                                      : _C.borderGray),
+                                              color: _C.goldPrimary,
+                                              borderRadius: BorderRadius.circular(14),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                    color: _C.goldPrimary.withOpacity(0.40),
+                                                    blurRadius: 14,
+                                                    offset: const Offset(0, 5))
+                                              ],
                                             ),
-                                            child: Icon(
-                                              isPaid
-                                                  ? Icons.paid
-                                                  : Icons.payment_outlined,
-                                              color: isPaid
-                                                  ? _C.greenAccent
-                                                  : _C.textSub,
-                                              size: 20,
-                                            ),
+                                            child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  const Icon(Icons.save_rounded,
+                                                      color: _C.goldText, size: 18),
+                                                  const SizedBox(width: 6),
+                                                  const Text("حفظ التعديلات",
+                                                      style: TextStyle(
+                                                          color: _C.goldText,
+                                                          fontWeight: FontWeight.w800,
+                                                          fontSize: 15)),
+                                                ]),
                                           ),
                                         ),
-                                      const SizedBox(width: 4),
-                                      GestureDetector(
-                                        onTap: () => _removeInstallment(index),
-                                        child: Container(
-                                          padding: const EdgeInsets.all(9),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                _C.redAccent.withOpacity(0.09),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                                color: _C.redAccent
-                                                    .withOpacity(0.25)),
-                                          ),
-                                          child: const Icon(
-                                              Icons.delete_outline,
-                                              color: _C.redAccent,
-                                              size: 20),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-
-                      // الجوال
-                      _buildField(
-                          controller: _phoneController,
-                          label: "الجوال",
-                          icon: Icons.phone,
-                          keyboardType: TextInputType.phone,
-                          validator: (v) =>
-                              v == null || v.isEmpty ? "مطلوب" : null),
-                      const SizedBox(height: 12),
-
-                      // ملاحظات
-                      _buildNotesSection(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ),
-
-              const SizedBox(height: 20),
-
-              // ── أزرار الحفظ والإلغاء ──
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: _isLoading ? null : () => Navigator.pop(context),
-                      child: Container(
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: _C.whiteCard,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                              color: _C.redAccent.withOpacity(0.40),
-                              width: 1.5),
-                        ),
-                        child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.cancel_outlined,
-                                  color: _C.redAccent, size: 18),
-                              const SizedBox(width: 6),
-                              Text("إلغاء",
-                                  style: TextStyle(
-                                      color: _C.redAccent,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15)),
-                            ]),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                                color: _C.goldPrimary, strokeWidth: 2.5))
-                        : GestureDetector(
-                            onTap: _updateContract,
-                            child: Container(
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: _C.goldPrimary,
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: _C.goldPrimary.withOpacity(0.40),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 5))
-                                ],
-                              ),
-                              child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Icons.save_rounded,
-                                        color: _C.goldText, size: 18),
-                                    const SizedBox(width: 6),
-                                    const Text("حفظ التعديلات",
-                                        style: TextStyle(
-                                            color: _C.goldText,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 15)),
-                                  ]),
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
             ],
           ),
         ),

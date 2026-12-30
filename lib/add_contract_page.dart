@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:hijri/hijri_calendar.dart';
+import 'widgets/form_grid.dart';
 
 // ─── ألوان الثيم الأبيض والذهبي ──────────────
 class _C {
@@ -725,6 +726,8 @@ class _AddContractPageState extends State<AddContractPage> {
         setState(() {
           _contractDateController.text = _hijriToString(picked);
           _updateEndDate();
+          // ✅ تواريخ الدفعات تتبع تاريخ العقد تلقائياً
+          _autoFillInstallmentDates();
         });
     } else {
       final picked = await showDatePicker(
@@ -737,6 +740,8 @@ class _AddContractPageState extends State<AddContractPage> {
       if (picked != null) {
         _contractDateController.text = DateFormat('yyyy-MM-dd').format(picked);
         _updateEndDate();
+        // ✅ تواريخ الدفعات تتبع تاريخ العقد تلقائياً
+        _autoFillInstallmentDates();
       }
     }
   }
@@ -890,46 +895,51 @@ class _AddContractPageState extends State<AddContractPage> {
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                textDirection: Directionality.of(context),
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: _C.surfaceGray,
-                        borderRadius: BorderRadius.circular(11),
-                        border: Border.all(color: _C.borderGray),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Row(
+                    textDirection: Directionality.of(context),
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: _C.surfaceGray,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(color: _C.borderGray),
+                          ),
+                          child: const Icon(Icons.arrow_back_ios_new_rounded,
+                              color: _C.textBody, size: 17),
+                        ),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
-                          color: _C.textBody, size: 17),
-                    ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Text("تسكين مستأجر جديد",
+                            textAlign: TextAlign.right,
+                            style: TextStyle(
+                                color: _C.textDark,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: _C.goldPrimary,
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: [
+                            BoxShadow(
+                                color: _C.goldPrimary.withOpacity(0.35),
+                                blurRadius: 10)
+                          ],
+                        ),
+                        child: const Icon(Icons.assignment_add,
+                            color: _C.goldText, size: 19),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Text("تسكين مستأجر جديد",
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                            color: _C.textDark,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800)),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: _C.goldPrimary,
-                      borderRadius: BorderRadius.circular(11),
-                      boxShadow: [
-                        BoxShadow(
-                            color: _C.goldPrimary.withOpacity(0.35),
-                            blurRadius: 10)
-                      ],
-                    ),
-                    child: const Icon(Icons.assignment_add,
-                        color: _C.goldText, size: 19),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -988,192 +998,194 @@ class _AddContractPageState extends State<AddContractPage> {
                             const Divider(color: _C.borderGray, thickness: 1),
                             const SizedBox(height: 16),
 
-                            // رقم العقد
-                            _buildField(
-                                controller: _contractNumberController,
-                                label: "رقم العقد",
-                                icon: Icons.numbers,
-                                validator: (v) =>
-                                    v == null || v.isEmpty ? "مطلوب" : null),
-                            const SizedBox(height: 12),
+                            // الحقول: عمود على الجوال وعمودان على الشاشات الكبيرة
+                            FormGrid(
+                              children: [
+                                // رقم العقد
+                                _buildField(
+                                    controller: _contractNumberController,
+                                    label: "رقم العقد",
+                                    icon: Icons.numbers,
+                                    validator: (v) =>
+                                        v == null || v.isEmpty ? "مطلوب" : null),
 
-                            // مدة العقد
-                            _buildDropdown<String>(
-                              label: "مدة العقد",
-                              icon: Icons.timer,
-                              value: _contractDuration,
-                              items: const [
-                                "سنة",
-                                "سنتين",
-                                "3 سنوات",
-                                "4 سنوات",
-                                "5 سنوات",
-                                "بالأيام",
-                                "بالأشهر"
-                              ],
-                              onChanged: (v) async {
-                                if (v == null) return;
-                                if (v == "بالأيام" || v == "بالأشهر") {
-                                  final value =
-                                      await _showDurationInputDialog(v);
-                                  if (value != null && value > 0) {
-                                    setState(() {
-                                      _contractDuration = v;
-                                      _customDurationValue = value;
-                                      _customDurationUnit =
-                                          v == "بالأيام" ? "days" : "months";
-                                      _updateEndDate();
-                                      _updateInstallmentsByRentType();
-                                    });
-                                  }
-                                } else {
-                                  setState(() {
-                                    _contractDuration = v;
-                                    _customDurationValue = null;
-                                    _customDurationUnit = null;
-                                    _updateEndDate();
-                                    _updateInstallmentsByRentType();
-                                  });
-                                }
-                              },
-                              validator: (v) =>
-                                  v == null ? "اختر مدة العقد" : null,
-                            ),
-                            if ((_contractDuration == "بالأيام" ||
-                                    _contractDuration == "بالأشهر") &&
-                                _customDurationValue != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Text(
-                                    _contractDuration == "بالأيام"
-                                        ? "المدة المحددة: $_customDurationValue يوم"
-                                        : "المدة المحددة: $_customDurationValue شهر",
-                                    style: const TextStyle(
-                                      color: _C.textSub,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            const SizedBox(height: 12),
-
-                            // اسم المستأجر
-                            _buildField(
-                                controller: _tenantNameController,
-                                label: "اسم المستأجر",
-                                icon: Icons.person,
-                                validator: (v) =>
-                                    v == null || v.isEmpty ? "مطلوب" : null),
-                            const SizedBox(height: 12),
-
-                            // الإيجار الأساسي
-                            _buildField(
-                                controller: _rentAmountController,
-                                label: "الإيجار الأساسي",
-                                icon: Icons.money,
-                                keyboardType: TextInputType.number,
-                                validator: (v) =>
-                                    v == null || v.isEmpty ? "مطلوب" : null),
-                            const SizedBox(height: 12),
-
-                            // نوع الإيجار
-                            _buildDropdown<String>(
-                              label: "نوع الإيجار",
-                              icon: Icons.trending_up,
-                              value: _rentType,
-                              items: const [
-                                "سنوي",
-                                "نصف سنوي",
-                                "ربع سنوي",
-                                "ثلث سنوي",
-                                "شهري",
-                                "يومي"
-                              ],
-                              onChanged: (v) => setState(() {
-                                _rentType = v;
-                                _updateInstallmentsByRentType();
-                              }),
-                              validator: (v) =>
-                                  v == null ? "اختر نوع الإيجار" : null,
-                            ),
-                            const SizedBox(height: 12),
-
-                            // اختيار التقويم
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: _C.surfaceGray,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: _C.borderGray),
-                              ),
-                              child: isMobile
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Row(children: [
-                                          Icon(Icons.date_range,
-                                              color: _C.goldPrimary),
-                                          SizedBox(width: 8),
-                                          Text("نوع التقويم",
-                                              style: TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 15,
-                                                  color: _C.textBody)),
-                                        ]),
-                                        const SizedBox(height: 12),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          child: _buildSegmentedCalendar(),
-                                        ),
+                                // مدة العقد
+                                Column(
+                                  children: [
+                                    _buildDropdown<String>(
+                                      label: "مدة العقد",
+                                      icon: Icons.timer,
+                                      value: _contractDuration,
+                                      items: const [
+                                        "سنة",
+                                        "سنتين",
+                                        "3 سنوات",
+                                        "4 سنوات",
+                                        "5 سنوات",
+                                        "بالأيام",
+                                        "بالأشهر"
                                       ],
-                                    )
-                                  : Row(children: [
-                                      const Icon(Icons.date_range,
+                                      onChanged: (v) async {
+                                        if (v == null) return;
+                                        if (v == "بالأيام" || v == "بالأشهر") {
+                                          final value =
+                                              await _showDurationInputDialog(v);
+                                          if (value != null && value > 0) {
+                                            setState(() {
+                                              _contractDuration = v;
+                                              _customDurationValue = value;
+                                              _customDurationUnit =
+                                                  v == "بالأيام" ? "days" : "months";
+                                              _updateEndDate();
+                                              _updateInstallmentsByRentType();
+                                            });
+                                          }
+                                        } else {
+                                          setState(() {
+                                            _contractDuration = v;
+                                            _customDurationValue = null;
+                                            _customDurationUnit = null;
+                                            _updateEndDate();
+                                            _updateInstallmentsByRentType();
+                                          });
+                                        }
+                                      },
+                                      validator: (v) =>
+                                          v == null ? "اختر مدة العقد" : null,
+                                    ),
+                                    if ((_contractDuration == "بالأيام" ||
+                                            _contractDuration == "بالأشهر") &&
+                                        _customDurationValue != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Text(
+                                            _contractDuration == "بالأيام"
+                                                ? "المدة المحددة: $_customDurationValue يوم"
+                                                : "المدة المحددة: $_customDurationValue شهر",
+                                            style: const TextStyle(
+                                              color: _C.textSub,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+
+                                // اسم المستأجر
+                                _buildField(
+                                    controller: _tenantNameController,
+                                    label: "اسم المستأجر",
+                                    icon: Icons.person,
+                                    validator: (v) =>
+                                        v == null || v.isEmpty ? "مطلوب" : null),
+
+                                // الإيجار الأساسي
+                                _buildField(
+                                    controller: _rentAmountController,
+                                    label: "الإيجار الأساسي",
+                                    icon: Icons.money,
+                                    keyboardType: TextInputType.number,
+                                    validator: (v) =>
+                                        v == null || v.isEmpty ? "مطلوب" : null),
+
+                                // نوع الإيجار
+                                _buildDropdown<String>(
+                                  label: "نوع الإيجار",
+                                  icon: Icons.trending_up,
+                                  value: _rentType,
+                                  items: const [
+                                    "سنوي",
+                                    "نصف سنوي",
+                                    "ربع سنوي",
+                                    "ثلث سنوي",
+                                    "شهري",
+                                    "يومي"
+                                  ],
+                                  onChanged: (v) => setState(() {
+                                    _rentType = v;
+                                    _updateInstallmentsByRentType();
+                                  }),
+                                  validator: (v) =>
+                                      v == null ? "اختر نوع الإيجار" : null,
+                                ),
+
+                                // اختيار التقويم
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: _C.surfaceGray,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: _C.borderGray),
+                                  ),
+                                  child: isMobile
+                                      ? Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Row(children: [
+                                              Icon(Icons.date_range,
+                                                  color: _C.goldPrimary),
+                                              SizedBox(width: 8),
+                                              Text("نوع التقويم",
+                                                  style: TextStyle(
+                                                      fontWeight: FontWeight.w700,
+                                                      fontSize: 15,
+                                                      color: _C.textBody)),
+                                            ]),
+                                            const SizedBox(height: 12),
+                                            SizedBox(
+                                              width: double.infinity,
+                                              child: _buildSegmentedCalendar(),
+                                            ),
+                                          ],
+                                        )
+                                      : Row(children: [
+                                          const Icon(Icons.date_range,
+                                              color: _C.goldPrimary),
+                                          const SizedBox(width: 8),
+                                          const Expanded(
+                                              child: Text("التقويم المستخدم للعقد",
+                                                  style: TextStyle(
+                                                      fontWeight: FontWeight.w600,
+                                                      color: _C.textBody))),
+                                          _buildSegmentedCalendar(),
+                                        ]),
+                                ),
+
+                                // تاريخ العقد
+                                _buildField(
+                                  controller: _contractDateController,
+                                  label: _useHijri
+                                      ? "تاريخ العقد (هجري)"
+                                      : "تاريخ العقد (ميلادي)",
+                                  icon: Icons.calendar_today,
+                                  readOnly: true,
+                                  onTap: _selectContractDate,
+                                  suffixIcon: IconButton(
+                                      icon: const Icon(Icons.edit_calendar,
                                           color: _C.goldPrimary),
-                                      const SizedBox(width: 8),
-                                      const Expanded(
-                                          child: Text("التقويم المستخدم للعقد",
-                                              style: TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  color: _C.textBody))),
-                                      _buildSegmentedCalendar(),
-                                    ]),
-                            ),
-                            const SizedBox(height: 12),
+                                      onPressed: _selectContractDate),
+                                  validator: (v) =>
+                                      v == null || v.isEmpty ? "مطلوب" : null,
+                                ),
 
-                            // تاريخ العقد
-                            _buildField(
-                              controller: _contractDateController,
-                              label: _useHijri
-                                  ? "تاريخ العقد (هجري)"
-                                  : "تاريخ العقد (ميلادي)",
-                              icon: Icons.calendar_today,
-                              readOnly: true,
-                              onTap: _selectContractDate,
-                              suffixIcon: IconButton(
-                                  icon: const Icon(Icons.edit_calendar,
-                                      color: _C.goldPrimary),
-                                  onPressed: _selectContractDate),
-                              validator: (v) =>
-                                  v == null || v.isEmpty ? "مطلوب" : null,
-                            ),
-                            const SizedBox(height: 12),
-
-                            // تاريخ الانتهاء
-                            _buildField(
-                              controller: _endDateController,
-                              label: _useHijri
-                                  ? "تاريخ الانتهاء (هجري)"
-                                  : "تاريخ الانتهاء (ميلادي)",
-                              icon: Icons.event_rounded,
-                              readOnly: true,
-                              filled: true,
-                              fillColor: _C.surfaceGray,
+                                // تاريخ الانتهاء
+                                _buildField(
+                                  controller: _endDateController,
+                                  label: _useHijri
+                                      ? "تاريخ الانتهاء (هجري)"
+                                      : "تاريخ الانتهاء (ميلادي)",
+                                  icon: Icons.event_rounded,
+                                  readOnly: true,
+                                  filled: true,
+                                  fillColor: _C.surfaceGray,
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 18),
 
@@ -1217,14 +1229,11 @@ class _AddContractPageState extends State<AddContractPage> {
                             const SizedBox(height: 10),
 
                             // قائمة الأقساط
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _installments.length,
-                              itemBuilder: (context, index) {
+                            FormGrid(
+                              minItemWidth: 320,
+                              maxColumns: 3,
+                              children: List.generate(_installments.length, (index) {
                                 return Container(
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 6),
                                   decoration: BoxDecoration(
                                     color: _C.surfaceGray,
                                     borderRadius: BorderRadius.circular(14),
@@ -1399,7 +1408,7 @@ class _AddContractPageState extends State<AddContractPage> {
                                     ),
                                   ),
                                 );
-                              },
+                              }),
                             ),
                             const SizedBox(height: 12),
 
@@ -1423,38 +1432,43 @@ class _AddContractPageState extends State<AddContractPage> {
                     const SizedBox(height: 20),
 
                     // ── زر الحفظ ──
-                    _isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                                color: _C.goldPrimary, strokeWidth: 2.5))
-                        : GestureDetector(
-                            onTap: _saveContract,
-                            child: Container(
-                              height: 54,
-                              decoration: BoxDecoration(
-                                color: _C.goldPrimary,
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: _C.goldPrimary.withOpacity(0.40),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6))
-                                ],
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: _isLoading
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                    color: _C.goldPrimary, strokeWidth: 2.5))
+                            : GestureDetector(
+                                onTap: _saveContract,
+                                child: Container(
+                                  height: 54,
+                                  decoration: BoxDecoration(
+                                    color: _C.goldPrimary,
+                                    borderRadius: BorderRadius.circular(14),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: _C.goldPrimary.withOpacity(0.40),
+                                          blurRadius: 16,
+                                          offset: const Offset(0, 6))
+                                    ],
+                                  ),
+                                  child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: const [
+                                        Icon(Icons.save_rounded,
+                                            color: _C.goldText, size: 20),
+                                        SizedBox(width: 8),
+                                        Text("حفظ العقد",
+                                            style: TextStyle(
+                                                color: _C.goldText,
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w800)),
+                                      ]),
+                                ),
                               ),
-                              child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(Icons.save_rounded,
-                                        color: _C.goldText, size: 20),
-                                    SizedBox(width: 8),
-                                    Text("حفظ العقد",
-                                        style: TextStyle(
-                                            color: _C.goldText,
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w800)),
-                                  ]),
-                            ),
-                          ),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                   ],
                 ),
@@ -1477,6 +1491,7 @@ class _AddContractPageState extends State<AddContractPage> {
       onSelectionChanged: (s) => setState(() {
         _useHijri = s.first;
         _setDefaultContractDate();
+        _autoFillInstallmentDates();
       }),
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith((states) =>

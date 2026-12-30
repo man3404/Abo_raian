@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'add_apartment_for_property_page.dart';
 import 'apartment_detail_page.dart';
 import 'add_contract_page.dart';
+import 'widgets/app_motion.dart';
 
 // ─── ألوان الثيم الأبيض والذهبي ──────────────
 class _C {
@@ -744,15 +745,19 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
                                                     ? "${contract['tenantName'] ?? ''} - ${contract['phone'] ?? ''}"
                                                     : "";
 
-                                                return _buildApartmentCard(
-                                                  apartmentId: aptDoc.id,
-                                                  apartmentData: aptData,
-                                                  hasTenant: hasTenant,
-                                                  tenantText: tenantText,
-                                                  contractStatus:
-                                                      _getContractStatus(
-                                                          contract),
-                                                  contract: contract,
+                                                return FadeSlideIn(
+                                                  id: aptDoc.id,
+                                                  index: docs.indexOf(aptDoc),
+                                                  child: _buildApartmentCard(
+                                                    apartmentId: aptDoc.id,
+                                                    apartmentData: aptData,
+                                                    hasTenant: hasTenant,
+                                                    tenantText: tenantText,
+                                                    contractStatus:
+                                                        _getContractStatus(
+                                                            contract),
+                                                    contract: contract,
+                                                  ),
                                                 );
                                               },
                                             ),

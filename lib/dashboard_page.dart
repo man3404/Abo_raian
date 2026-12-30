@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'widgets/app_motion.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -174,7 +175,7 @@ class _DashboardPageState extends State<DashboardPage>
                   alignment: Alignment.centerLeft,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: CountUpText(
                       value,
                       maxLines: 1,
                       style: TextStyle(
@@ -211,40 +212,42 @@ class _DashboardPageState extends State<DashboardPage>
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    return SizedBox(
-      width: 170,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 120,
-          margin: const EdgeInsets.symmetric(
-            horizontal: 6,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.08),
+    return PressScale(
+      child: SizedBox(
+        width: 170,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: 120,
+            margin: const EdgeInsets.symmetric(
+              horizontal: 6,
             ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                color: Colors.white,
-                size: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.08),
               ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  size: 36,
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -456,7 +459,11 @@ class _DashboardPageState extends State<DashboardPage>
                                 ),
                               ];
 
-                              return items[index];
+                              return FadeSlideIn(
+                                id: 'stat_$index',
+                                index: index,
+                                child: PressScale(child: items[index]),
+                              );
                             },
                           ),
 

@@ -46,3 +46,14 @@ app.*.map.json
 
 **/serviceAccountKey.json
 node_modules/
+
+# مفاتيح وأسرار لا تُرفع أبداً
+*adminsdk*.json
+.env
+*.jks
+*.keystore
+key.properties
+
+# ملفات محلية
+.vs/
+branding/backup_original_files.zip

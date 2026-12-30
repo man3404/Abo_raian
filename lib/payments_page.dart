@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'widgets/app_motion.dart';
 
 class PaymentsPage extends StatelessWidget {
   final Map<String, dynamic> tenantData;
@@ -177,87 +178,91 @@ class PaymentsPage extends StatelessWidget {
                   }
                 }
 
-                return Container(
-                  margin: const EdgeInsets.only(
-                    bottom: 15,
-                  ),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // ================== HEADER ==================
-
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: statusColor,
-                            child: Icon(
-                              isPaid ? Icons.check : Icons.schedule,
-                              color: Colors.white,
+                return FadeSlideIn(
+                  id: index,
+                  index: index,
+                  child: Container(
+                    margin: const EdgeInsets.only(
+                      bottom: 15,
+                    ),
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ================== HEADER ==================
+  
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: statusColor,
+                              child: Icon(
+                                isPaid ? Icons.check : Icons.schedule,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                          const SizedBox(
-                            width: 15,
-                          ),
-                          Expanded(
-                            child: Text(
-                              "القسط ${index + 1}",
-                              style: const TextStyle(
-                                fontSize: 20,
+                            const SizedBox(
+                              width: 15,
+                            ),
+                            Expanded(
+                              child: Text(
+                                "القسط ${index + 1}",
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              isPaid
+                                  ? "مدفوع"
+                                  : remainingDays < 0
+                                      ? "متأخر"
+                                      : remainingDays <= 5
+                                          ? "قريب"
+                                          : "نشط",
+                              style: TextStyle(
+                                color: statusColor,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                          Text(
-                            isPaid
-                                ? "مدفوع"
-                                : remainingDays < 0
-                                    ? "متأخر"
-                                    : remainingDays <= 5
-                                        ? "قريب"
-                                        : "نشط",
-                            style: TextStyle(
-                              color: statusColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(
-                        height: 20,
-                      ),
-
-                      // ================== البيانات ==================
-
-                      buildRow(
-                        Icons.calendar_month,
-                        "تاريخ الاستحقاق",
-                        dueDate,
-                      ),
-
-                      buildRow(
-                        Icons.attach_money,
-                        "المبلغ",
-                        amount.toString(),
-                      ),
-
-                      buildRow(
-                        Icons.timer,
-                        "الحالة",
-                        statusText,
-                      ),
-                    ],
+                          ],
+                        ),
+  
+                        const SizedBox(
+                          height: 20,
+                        ),
+  
+                        // ================== البيانات ==================
+  
+                        buildRow(
+                          Icons.calendar_month,
+                          "تاريخ الاستحقاق",
+                          dueDate,
+                        ),
+  
+                        buildRow(
+                          Icons.attach_money,
+                          "المبلغ",
+                          amount.toString(),
+                        ),
+  
+                        buildRow(
+                          Icons.timer,
+                          "الحالة",
+                          statusText,
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

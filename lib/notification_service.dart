@@ -30,7 +30,7 @@ class NotificationService {
 
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      '@drawable/ic_stat_mascan',
     );
 
     const DarwinInitializationSettings initializationSettingsIOS =

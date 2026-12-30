@@ -24,6 +24,8 @@ import 'device_requests_page.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'biometric_page.dart';
 import 'services/activity_tracker.dart';
+import 'widgets/app_motion.dart';
+import 'widgets/mascan_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // ─────────────────────────────────────────────
@@ -819,13 +821,19 @@ class _HomePageState extends State<HomePage>
                                     const SizedBox(height: 6),
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(6),
-                                      child: LinearProgressIndicator(
-                                        value: occupancy,
-                                        minHeight: 7,
-                                        backgroundColor: _AppColors.borderGray,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                _AppColors.goldPrimary),
+                                      child: TweenAnimationBuilder<double>(
+                                        tween: Tween<double>(begin: 0, end: occupancy),
+                                        duration: const Duration(milliseconds: 900),
+                                        curve: Curves.easeOutCubic,
+                                        builder: (context, value, _) =>
+                                            LinearProgressIndicator(
+                                          value: value,
+                                          minHeight: 7,
+                                          backgroundColor: _AppColors.borderGray,
+                                          valueColor:
+                                              const AlwaysStoppedAnimation<Color>(
+                                                  _AppColors.goldPrimary),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1140,11 +1148,7 @@ class _HomePageState extends State<HomePage>
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                Icon(
-                  Icons.add_business_rounded,
-                  color: const Color(0xFFD4AF37),
-                  size: isMobile ? 34 : 50,
-                ),
+                AnimatedMascanLogo(size: isMobile ? 44 : 56, tile: false),
 
                 const SizedBox(width: 10),
 
@@ -1590,6 +1594,10 @@ class _HomePageState extends State<HomePage>
                     items: [
                       BottomNavigationBarItem(
                         icon: Icon(Icons.home_rounded, size: bottomNavIconSize),
+                        activeIcon: PopIn(
+                          child:
+                              Icon(Icons.home_rounded, size: bottomNavIconSize),
+                        ),
                         label: "الرئيسية",
                       ),
                       BottomNavigationBarItem(
@@ -1855,10 +1863,13 @@ class _HomePageState extends State<HomePage>
                       ),
                       const SizedBox(height: 14),
                       // ─── بطاقات الإحصائيات ───
-                      _buildStatsSection(),
+                      FadeSlideIn(child: _buildStatsSection()),
                       const SizedBox(height: 16),
                       // ─── قسم التنبيهات ───
-                      _buildAlertsSection(),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 120),
+                        child: _buildAlertsSection(),
+                      ),
                       const SizedBox(height: 16),
                       // ─── قائمة العقارات ───
                       StreamBuilder<QuerySnapshot>(
@@ -1943,13 +1954,20 @@ class _HomePageState extends State<HomePage>
 
       Widget cardFor(QueryDocumentSnapshot doc) {
         final data = doc.data() as Map<String, dynamic>;
-        return buildPropertyCard(
-          propertyId: doc.id,
-          propertyName: data['city'] ?? '',
-          district: data['district'] ?? '',
-          owner: data['owner'] ?? '',
-          phone: data['phone'] ?? '',
-          data: data,
+        return FadeSlideIn(
+          id: 'property_${doc.id}',
+          index: docs.indexOf(doc),
+          child: PressScale(
+            scale: 0.985,
+            child: buildPropertyCard(
+            propertyId: doc.id,
+            propertyName: data['city'] ?? '',
+            district: data['district'] ?? '',
+            owner: data['owner'] ?? '',
+            phone: data['phone'] ?? '',
+            data: data,
+          ),
+          ),
         );
       }
 
@@ -2209,7 +2227,7 @@ class _HomePageState extends State<HomePage>
             maxLines: 2,
           ),
           const SizedBox(height: 2),
-          Text(
+          CountUpText(
             value,
             style: const TextStyle(
               color: _AppColors.textDark,

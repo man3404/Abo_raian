@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'widgets/app_motion.dart';
 
 class OwnersPage extends StatefulWidget {
   const OwnersPage({super.key});
@@ -107,77 +108,81 @@ class _OwnersPageState extends State<OwnersPage> {
 
               final propertyName = data['city'] ?? '';
 
-              return Container(
-                margin: const EdgeInsets.only(
-                  bottom: 18,
-                ),
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xff1e293b),
-                      Color(0xff0f172a),
+              return FadeSlideIn(
+                id: docs[index].id,
+                index: index,
+                child: Container(
+                  margin: const EdgeInsets.only(
+                    bottom: 18,
+                  ),
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xff1e293b),
+                        Color(0xff0f172a),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.20),
+                        blurRadius: 15,
+                        offset: const Offset(
+                          0,
+                          8,
+                        ),
+                      ),
                     ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.20),
-                      blurRadius: 15,
-                      offset: const Offset(
-                        0,
-                        8,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xff38bdf8),
+                              Color(0xff2563eb),
+                            ],
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.person,
+                          color: Colors.white,
+                          size: 36,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xff38bdf8),
-                            Color(0xff2563eb),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ownerName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            infoRow(
+                              Icons.apartment_outlined,
+                              propertyName,
+                            ),
+                            const SizedBox(height: 8),
+                            infoRow(
+                              Icons.phone_outlined,
+                              ownerPhone,
+                            ),
                           ],
                         ),
                       ),
-                      child: const Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 36,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ownerName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          infoRow(
-                            Icons.apartment_outlined,
-                            propertyName,
-                          ),
-                          const SizedBox(height: 8),
-                          infoRow(
-                            Icons.phone_outlined,
-                            ownerPhone,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

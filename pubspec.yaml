@@ -1,7 +1,7 @@
 name: app_apple
 description: "تعريف عقارات مع Firebase"
 publish_to: 'none'
-version: 1.0.2+5
+version: 1.0.2+6
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

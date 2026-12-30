@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'widgets/app_motion.dart';
 
 class TenantsArchivePage extends StatelessWidget {
   const TenantsArchivePage({super.key});
@@ -136,180 +137,184 @@ class TenantsArchivePage extends StatelessWidget {
               final data =
                   doc.data() as Map<String, dynamic>;
 
-              return Container(
-                margin: const EdgeInsets.only(
-                  bottom: 14,
-                ),
-
-                decoration: BoxDecoration(
-                  color: const Color(0xFF12121A),
-
-                  borderRadius:
-                      BorderRadius.circular(20),
-
-                  border: Border.all(
-                    color: Colors.white10,
+              return FadeSlideIn(
+                id: doc.id,
+                index: index,
+                child: Container(
+                  margin: const EdgeInsets.only(
+                    bottom: 14,
                   ),
-                ),
-
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.end,
-
-                    children: [
-                      // ─── الأعلى ─────────────────────
-                      Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
-
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: () =>
-                                restoreContract(
-                              context,
-                              doc.id,
-                            ),
-
-                            icon: const Icon(
-                              Icons.restore,
-                              size: 18,
-                            ),
-
-                            label: const Text(
-                              'استرجاع',
-                            ),
-
-                            style:
-                                ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  Colors.green,
-                            ),
-                          ),
-
-                          Container(
-                            padding:
-                                const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-
-                            decoration: BoxDecoration(
-                              color:
-                                  Colors.red.withOpacity(
-                                0.12,
+  
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF12121A),
+  
+                    borderRadius:
+                        BorderRadius.circular(20),
+  
+                    border: Border.all(
+                      color: Colors.white10,
+                    ),
+                  ),
+  
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+  
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.end,
+  
+                      children: [
+                        // ─── الأعلى ─────────────────────
+                        Row(
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+  
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () =>
+                                  restoreContract(
+                                context,
+                                doc.id,
                               ),
-
-                              borderRadius:
-                                  BorderRadius.circular(
-                                12,
+  
+                              icon: const Icon(
+                                Icons.restore,
+                                size: 18,
+                              ),
+  
+                              label: const Text(
+                                'استرجاع',
+                              ),
+  
+                              style:
+                                  ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    Colors.green,
                               ),
                             ),
-
-                            child: const Text(
-                              'مؤرشف',
-
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontWeight:
-                                    FontWeight.bold,
+  
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+  
+                              decoration: BoxDecoration(
+                                color:
+                                    Colors.red.withOpacity(
+                                  0.12,
+                                ),
+  
+                                borderRadius:
+                                    BorderRadius.circular(
+                                  12,
+                                ),
+                              ),
+  
+                              child: const Text(
+                                'مؤرشف',
+  
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight:
+                                      FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // ─── اسم المستأجر ─────────────────────
-                      Text(
-                        data['name'] ??
-                            data['tenantName'] ??
-                            '',
-
-                        textDirection:
-                            TextDirection.rtl,
-
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight:
-                              FontWeight.bold,
+                          ],
                         ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      buildItem(
-                        'رقم العقد',
-                        '${data['contractNumber'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'رقم الشقة',
-                        '${data['apartmentNumber'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'الجوال',
-                        '${data['phone'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'المدينة',
-                        '${data['city'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'الحي',
-                        '${data['district'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'اسم المالك',
-                        '${data['ownerName'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'جوال المالك',
-                        '${data['ownerPhone'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'الإيجار',
-                        '${data['rentAmount'] ?? ''} ر.س',
-                      ),
-
-                      buildItem(
-                        'نوع الإيجار',
-                        '${data['rentType'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'مدة العقد',
-                        '${data['contractDuration'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'تاريخ العقد',
-                        '${data['contractDate'] ?? ''}',
-                      ),
-
-                      buildItem(
-                        'تاريخ الانتهاء',
-                        '${data['endDate'] ?? ''}',
-                      ),
-
-                      if ((data['notes'] ?? '')
-                          .toString()
-                          .isNotEmpty)
+  
+                        const SizedBox(height: 18),
+  
+                        // ─── اسم المستأجر ─────────────────────
+                        Text(
+                          data['name'] ??
+                              data['tenantName'] ??
+                              '',
+  
+                          textDirection:
+                              TextDirection.rtl,
+  
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight:
+                                FontWeight.bold,
+                          ),
+                        ),
+  
+                        const SizedBox(height: 14),
+  
                         buildItem(
-                          'ملاحظات',
-                          '${data['notes']}',
+                          'رقم العقد',
+                          '${data['contractNumber'] ?? ''}',
                         ),
-                    ],
+  
+                        buildItem(
+                          'رقم الشقة',
+                          '${data['apartmentNumber'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'الجوال',
+                          '${data['phone'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'المدينة',
+                          '${data['city'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'الحي',
+                          '${data['district'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'اسم المالك',
+                          '${data['ownerName'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'جوال المالك',
+                          '${data['ownerPhone'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'الإيجار',
+                          '${data['rentAmount'] ?? ''} ر.س',
+                        ),
+  
+                        buildItem(
+                          'نوع الإيجار',
+                          '${data['rentType'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'مدة العقد',
+                          '${data['contractDuration'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'تاريخ العقد',
+                          '${data['contractDate'] ?? ''}',
+                        ),
+  
+                        buildItem(
+                          'تاريخ الانتهاء',
+                          '${data['endDate'] ?? ''}',
+                        ),
+  
+                        if ((data['notes'] ?? '')
+                            .toString()
+                            .isNotEmpty)
+                          buildItem(
+                            'ملاحظات',
+                            '${data['notes']}',
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               );

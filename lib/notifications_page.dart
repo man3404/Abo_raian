@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'notification_service.dart';
+import 'widgets/app_motion.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -586,214 +587,218 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 }
 
                 // ✅ الكارد الجديد حسب الطلب مع جميع الحقول
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  elevation: isOverdue ? 8 : 4,
-                  color: cardColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    side: isOverdue
-                        ? BorderSide(color: Colors.red.shade300, width: 1.5)
-                        : BorderSide.none,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // الهيدر
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: iconColor.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(18),
+                return FadeSlideIn(
+                  id: index,
+                  index: index,
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    elevation: isOverdue ? 8 : 4,
+                    color: cardColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      side: isOverdue
+                          ? BorderSide(color: Colors.red.shade300, width: 1.5)
+                          : BorderSide.none,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // الهيدر
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: iconColor.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Icon(iconData, color: iconColor, size: 30),
                               ),
-                              child: Icon(iconData, color: iconColor, size: 30),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    notification['propertyName']?.isNotEmpty ==
-                                            true
-                                        ? notification['propertyName']
-                                        : 'عقار غير معروف',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.blue.shade800,
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      notification['propertyName']?.isNotEmpty ==
+                                              true
+                                          ? notification['propertyName']
+                                          : 'عقار غير معروف',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.blue.shade800,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    notification['tenantName'] ?? '',
-                                    style: const TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      notification['tenantName'] ?? '',
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    "🚪 شقة ${notification['apartmentNumber']}",
-                                    style: TextStyle(
-                                      color: Colors.grey.shade700,
-                                      fontSize: 14,
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      "🚪 شقة ${notification['apartmentNumber']}",
+                                      style: TextStyle(
+                                        color: Colors.grey.shade700,
+                                        fontSize: 14,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: iconColor),
-                              ),
-                              child: Text(
-                                statusText,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: iconColor,
+                                  ],
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        const Divider(),
-                        const SizedBox(height: 14),
-                        // الصف الأول: المبلغ والتاريخ
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.money,
-                                "${notification['amount']} ر.س",
-                                Colors.blue,
-                              ),
-                            ),
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.calendar_today,
-                                notification['dueDateStr'] ?? '',
-                                Colors.purple,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        // الصف الثاني: رقم الجوال ورقم العقد
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.phone,
-                                notification['phone'] ?? '',
-                                Colors.green,
-                              ),
-                            ),
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.description,
-                                "عقد ${notification['contractNumber']}",
-                                Colors.orange,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        // الصف الثالث: اسم المالك ونوع الإيجار
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.person,
-                                notification['ownerName'] ?? '',
-                                Colors.teal,
-                              ),
-                            ),
-                            Expanded(
-                              child: _buildInfoChip(
-                                Icons.home_work,
-                                notification['rentType'] ?? '',
-                                Colors.red,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // رسالة الحالة
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isOverdue
-                                ? Colors.red.shade100
-                                : (isSoon || isToday)
-                                    ? Colors.orange.shade100
-                                    : Colors.green.shade100,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                isOverdue
-                                    ? Icons.warning
-                                    : (isSoon || isToday)
-                                        ? Icons.access_time
-                                        : Icons.info,
-                                color: isOverdue
-                                    ? Colors.red.shade700
-                                    : (isSoon || isToday)
-                                        ? Colors.orange.shade700
-                                        : Colors.green.shade700,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: iconColor),
+                                ),
                                 child: Text(
-                                  warningMessage,
+                                  statusText,
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: isOverdue
-                                        ? Colors.red.shade700
-                                        : (isSoon || isToday)
-                                            ? Colors.orange.shade700
-                                            : Colors.green.shade700,
+                                    fontWeight: FontWeight.bold,
+                                    color: iconColor,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        if (notification['isPaid'] == true)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
+                          const SizedBox(height: 18),
+                          const Divider(),
+                          const SizedBox(height: 14),
+                          // الصف الأول: المبلغ والتاريخ
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.money,
+                                  "${notification['amount']} ر.س",
+                                  Colors.blue,
+                                ),
+                              ),
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.calendar_today,
+                                  notification['dueDateStr'] ?? '',
+                                  Colors.purple,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          // الصف الثاني: رقم الجوال ورقم العقد
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.phone,
+                                  notification['phone'] ?? '',
+                                  Colors.green,
+                                ),
+                              ),
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.description,
+                                  "عقد ${notification['contractNumber']}",
+                                  Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          // الصف الثالث: اسم المالك ونوع الإيجار
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.person,
+                                  notification['ownerName'] ?? '',
+                                  Colors.teal,
+                                ),
+                              ),
+                              Expanded(
+                                child: _buildInfoChip(
+                                  Icons.home_work,
+                                  notification['rentType'] ?? '',
+                                  Colors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          // رسالة الحالة
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isOverdue
+                                  ? Colors.red.shade100
+                                  : (isSoon || isToday)
+                                      ? Colors.orange.shade100
+                                      : Colors.green.shade100,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             child: Row(
                               children: [
                                 Icon(
-                                  Icons.check_circle,
-                                  color: Colors.green.shade700,
-                                  size: 18,
+                                  isOverdue
+                                      ? Icons.warning
+                                      : (isSoon || isToday)
+                                          ? Icons.access_time
+                                          : Icons.info,
+                                  color: isOverdue
+                                      ? Colors.red.shade700
+                                      : (isSoon || isToday)
+                                          ? Colors.orange.shade700
+                                          : Colors.green.shade700,
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  "تم دفع هذا القسط",
-                                  style: TextStyle(
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.bold,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    warningMessage,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: isOverdue
+                                          ? Colors.red.shade700
+                                          : (isSoon || isToday)
+                                              ? Colors.orange.shade700
+                                              : Colors.green.shade700,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                      ],
+                          if (notification['isPaid'] == true)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green.shade700,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "تم دفع هذا القسط",
+                                    style: TextStyle(
+                                      color: Colors.green.shade700,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 );

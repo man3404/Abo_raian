@@ -4,6 +4,7 @@ import 'tenants_list_page.dart';
 import 'add_property_page.dart';
 import 'due_payments_page.dart';
 import 'owners_page.dart';
+import 'widgets/app_motion.dart';
 
 // ─────────────────────────────────────────────
 //  شريط تنقل سفلي ثابت — مشترك بين الرئيسية،
@@ -83,10 +84,16 @@ class AppBottomNavBar extends StatelessWidget {
           items: [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_rounded, size: bottomNavIconSize),
+              activeIcon: PopIn(
+                child: Icon(Icons.home_rounded, size: bottomNavIconSize),
+              ),
               label: "الرئيسية",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.people_alt_rounded, size: bottomNavIconSize),
+              activeIcon: PopIn(
+                child: Icon(Icons.people_alt_rounded, size: bottomNavIconSize),
+              ),
               label: "المستأجرين",
             ),
             BottomNavigationBarItem(
@@ -109,10 +116,16 @@ class AppBottomNavBar extends StatelessWidget {
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.payments_rounded, size: bottomNavIconSize),
+              activeIcon: PopIn(
+                child: Icon(Icons.payments_rounded, size: bottomNavIconSize),
+              ),
               label: "الدفعات",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.add_business_rounded, size: bottomNavIconSize),
+              activeIcon: PopIn(
+                child: Icon(Icons.add_business_rounded, size: bottomNavIconSize),
+              ),
               label: "الملاك",
             ),
           ],

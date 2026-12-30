@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:app_apple/services/pdf_service.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'widgets/app_motion.dart';
 
 // ─── ألوان الثيم الأبيض والذهبي ──────────────
 class _C {
@@ -1013,7 +1014,11 @@ class _TenantsListPageState extends State<TenantsListPage>
                                         children: filteredTenants.map((t) {
                                           return SizedBox(
                                             width: itemWidth,
-                                            child: buildTenantCard(t),
+                                            child: FadeSlideIn(
+                                              id: filteredTenants.indexOf(t),
+                                              index: filteredTenants.indexOf(t),
+                                              child: buildTenantCard(t),
+                                            ),
                                           );
                                         }).toList(),
                                       );

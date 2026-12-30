@@ -12,6 +12,8 @@ import 'waiting_approval_page.dart';
 import 'forgot_password_page.dart';
 import 'package:flutter/foundation.dart';
 import 'notification_service.dart';
+import 'widgets/app_motion.dart';
+import 'widgets/mascan_logo.dart';
 import 'dart:math' as math;
 
 class LoginPage extends StatefulWidget {
@@ -295,7 +297,10 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                         position: _slideAnimation,
                         child: Column(
                           children: [
-                            _buildFormCard(),
+                            FadeSlideIn(
+                              delay: const Duration(milliseconds: 180),
+                              child: _buildFormCard(),
+                            ),
                             const SizedBox(height: 22),
                             _buildSignupPrompt(),
                           ],
@@ -331,9 +336,15 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 SizedBox(height: isSmallPhone ? 8 : 16),
                 _buildLogoPanel(isSmallPhone: isSmallPhone),
                 SizedBox(height: isSmallPhone ? 20 : 28),
-                _buildFormCard(isSmallPhone: isSmallPhone),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 180),
+                  child: _buildFormCard(isSmallPhone: isSmallPhone),
+                ),
                 SizedBox(height: isSmallPhone ? 18 : 24),
-                _buildSignupPrompt(isSmallPhone: isSmallPhone),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 320),
+                  child: _buildSignupPrompt(isSmallPhone: isSmallPhone),
+                ),
                 const SizedBox(height: 20),
               ],
             ),
@@ -436,7 +447,6 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
 
   Widget _buildLogoPanel({bool isSmallPhone = false}) {
     final double iconBox = isSmallPhone ? 78 : 100;
-    final double iconSize = isSmallPhone ? 40 : 52;
     final double titleSize = isSmallPhone ? 26 : 34;
     final double titleSpacing = isSmallPhone ? 6 : 10;
     final double subtitleSize = isSmallPhone ? 12.5 : 14;
@@ -477,10 +487,10 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               height: iconBox,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [_goldShine, _goldLight, _goldPrimary, _goldDark],
+                  colors: [_goldLight, _goldPrimary, _goldDark],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  stops: [0.0, 0.3, 0.65, 1.0],
+                  stops: [0.0, 0.55, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(26),
                 border:
@@ -501,8 +511,9 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                       offset: const Offset(-3, -3)),
                 ],
               ),
-              child: Icon(Icons.add_business_outlined,
-                  size: iconSize, color: Colors.white),
+              child: Center(
+                child: AnimatedMascanLogo(size: iconBox * 0.94, tile: false),
+              ),
             ),
             SizedBox(height: isSmallPhone ? 14 : 20),
             // ── اسم التطبيق بتدرج ذهبي حقيقي (لمسة نقش فاخرة) ──
@@ -805,54 +816,59 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       {required String label,
       required VoidCallback onTap,
       bool isSmallPhone = false}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(2.2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: _trueGold.withOpacity(0.85), width: 1.2),
-        ),
+    return PressScale(
+      child: GestureDetector(
+        onTap: onTap,
         child: Container(
-          width: double.infinity,
-          height: isSmallPhone ? 52 : 60,
+          padding: const EdgeInsets.all(2.2),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(
-              colors: [_goldShine, _goldLight, _goldPrimary, _goldDark],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: [0.0, 0.3, 0.65, 1.0],
-            ),
-            border: Border.all(color: _goldShine.withOpacity(0.6), width: 1.0),
-            boxShadow: [
-              BoxShadow(
-                  color: _goldPrimary.withOpacity(0.7),
-                  blurRadius: 28,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 10)),
-              BoxShadow(
-                  color: _trueGold.withOpacity(0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 2)),
-              BoxShadow(
-                  color: Colors.white.withOpacity(0.6),
-                  blurRadius: 6,
-                  offset: const Offset(0, -2)),
-            ],
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _trueGold.withOpacity(0.85), width: 1.2),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.login_rounded, color: Colors.white, size: 20),
-              const SizedBox(width: 10),
-              Text("تسجيل الدخول",
-                  style: TextStyle(
-                      fontSize: isSmallPhone ? 16 : 17.5,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 0.8)),
-            ],
+          child: Sheen(
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              width: double.infinity,
+              height: isSmallPhone ? 52 : 60,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: const LinearGradient(
+                  colors: [_goldShine, _goldLight, _goldPrimary, _goldDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: [0.0, 0.3, 0.65, 1.0],
+                ),
+                border: Border.all(color: _goldShine.withOpacity(0.6), width: 1.0),
+                boxShadow: [
+                  BoxShadow(
+                      color: _goldPrimary.withOpacity(0.7),
+                      blurRadius: 28,
+                      spreadRadius: 1,
+                      offset: const Offset(0, 10)),
+                  BoxShadow(
+                      color: _trueGold.withOpacity(0.35),
+                      blurRadius: 14,
+                      offset: const Offset(0, 2)),
+                  BoxShadow(
+                      color: Colors.white.withOpacity(0.6),
+                      blurRadius: 6,
+                      offset: const Offset(0, -2)),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.login_rounded, color: Colors.white, size: 20),
+                  const SizedBox(width: 10),
+                  Text("تسجيل الدخول",
+                      style: TextStyle(
+                          fontSize: isSmallPhone ? 16 : 17.5,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          letterSpacing: 0.8)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -864,48 +880,50 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       required IconData icon,
       required VoidCallback onTap,
       bool isSmallPhone = false}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        height: isSmallPhone ? 50 : 56,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _goldBorder, width: 1.8),
-          color: _cardBg.withOpacity(0.6),
-          boxShadow: [
-            BoxShadow(
-                color: _goldPrimary.withOpacity(0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 5)),
-            BoxShadow(
-                color: Colors.white.withOpacity(0.85),
-                blurRadius: 6,
-                offset: const Offset(-1, -2)),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: _goldPrimary.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(8),
+    return PressScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          height: isSmallPhone ? 50 : 56,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _goldBorder, width: 1.8),
+            color: _cardBg.withOpacity(0.6),
+            boxShadow: [
+              BoxShadow(
+                  color: _goldPrimary.withOpacity(0.12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5)),
+              BoxShadow(
+                  color: Colors.white.withOpacity(0.85),
+                  blurRadius: 6,
+                  offset: const Offset(-1, -2)),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: _goldPrimary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: _goldPrimary, size: 18),
               ),
-              child: Icon(icon, color: _goldPrimary, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: _goldPrimary,
-                      fontSize: isSmallPhone ? 14.5 : 15.5,
-                      letterSpacing: 0.3,
-                      fontWeight: FontWeight.w800)),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: _goldPrimary,
+                        fontSize: isSmallPhone ? 14.5 : 15.5,
+                        letterSpacing: 0.3,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
         ),
       ),
     );

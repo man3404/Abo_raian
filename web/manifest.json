@@ -1,11 +1,11 @@
 {
-    "name": "app_new",
-    "short_name": "app_new",
+    "name": "MASCAN - إدارة العقارات",
+    "short_name": "MASCAN",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1A2744",
+    "theme_color": "#1A2744",
+    "description": "إدارة العقارات والعقود والدفعات",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
