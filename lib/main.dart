@@ -211,7 +211,12 @@ class _AuthCheckerState extends State<AuthChecker> {
 
     final endDate = (end as Timestamp).toDate();
 
-    return DateTime.now().isBefore(endDate);
+    final active = DateTime.now().isBefore(endDate);
+
+    // الويب يدخل مباشرة؛ على الجوال يُسجَّل بعد شاشة البصمة
+    if (active && kIsWeb) DeviceService.recordLogin();
+
+    return active;
   }
 
   @override

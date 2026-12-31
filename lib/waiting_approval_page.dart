@@ -74,6 +74,11 @@ class WaitingApprovalPage extends StatelessWidget {
 
             if (approved) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
+                // منع فتح الرئيسية مرتين إذا تحدّث مستند الجهاز أثناء الانتقال
+                if (!context.mounted) return;
+                if (ModalRoute.of(context)?.isCurrent != true) return;
+
+                DeviceService.recordLogin();
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(

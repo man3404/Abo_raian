@@ -7,10 +7,36 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'login_tracker.dart';
+
 class DeviceService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   static final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // ================== تسجيل وقت الدخول ==================
+
+  /// true بعد الدخول بكلمة المرور مباشرة، حتى يُسجَّل نوع الدخول بشكل صحيح
+  static bool freshSignIn = false;
+
+  /// يسجل وقت دخول هذا الجهاز ليظهر في لوحة الأدمن (سجل الدخول).
+  /// يُستدعى بعد اعتماد الجهاز فقط، ولا يعطّل الدخول إذا فشل.
+  static Future<void> recordLogin({bool biometric = false}) async {
+    final method =
+        freshSignIn ? 'password' : (biometric ? 'biometric' : 'session');
+    freshSignIn = false;
+
+    try {
+      await LoginTracker.record(
+        app: 'mobile',
+        method: method,
+        deviceId: await getDeviceId(),
+        updateTrustedDevice: true,
+      );
+    } catch (e) {
+      debugPrint('recordLogin error: $e');
+    }
+  }
 
   // ================== جلب ID الجهاز ==================
 

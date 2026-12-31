@@ -286,7 +286,8 @@ class _AddContractPageState extends State<AddContractPage> {
     if (_amountControllers.isEmpty) return;
     final text = _rentAmountController.text.trim();
     if (text.isEmpty) return;
-    final total = int.tryParse(text) ?? 0;
+    final total = int.tryParse(text);
+    if (total == null) return;
     final count = _amountControllers.length;
     if (count == 0) return;
     final base = total ~/ count;
@@ -299,7 +300,17 @@ class _AddContractPageState extends State<AddContractPage> {
     setState(() {});
   }
 
-  void _onRentAmountChanged() => _distributeRentAmount();
+  // آخر مبلغ إيجار وُزّع على الدفعات
+  String _lastRentAmount = '';
+
+  void _onRentAmountChanged() {
+    // المستمع يعمل أيضاً عند الضغط على الحقل، فلا نعيد التوزيع
+    // إلا إذا تغيّر المبلغ فعلاً (حتى لا تضيع المبالغ المعدّلة يدوياً)
+    final text = _rentAmountController.text.trim();
+    if (text == _lastRentAmount) return;
+    _lastRentAmount = text;
+    _distributeRentAmount();
+  }
 
   void _autoFillInstallmentDates() {
     if (_contractDateController.text.isEmpty) {

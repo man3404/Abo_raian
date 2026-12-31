@@ -55,6 +55,12 @@ class _EditContractPageState extends State<EditContractPage> {
 
   List<Map<String, dynamic>> _installments = [];
 
+  // آخر مبلغ إيجار وُزّع على الدفعات
+  String _lastRentAmount = '';
+
+  // يزيد مع كل توزيع للمبالغ حتى تعرض الحقول القيم الجديدة
+  int _amountsVersion = 0;
+
   static const _hijriMonths = [
     'محرم',
     'صفر',
@@ -103,6 +109,7 @@ class _EditContractPageState extends State<EditContractPage> {
     } else {
       _convertOldContractToInstallments();
     }
+    _lastRentAmount = _rentAmountController.text.trim();
     _rentAmountController.addListener(_onRentAmountChanged);
   }
 
@@ -200,7 +207,8 @@ class _EditContractPageState extends State<EditContractPage> {
     if (_installments.isEmpty) return;
     final text = _rentAmountController.text.trim();
     if (text.isEmpty) return;
-    final total = int.tryParse(text) ?? 0;
+    final total = int.tryParse(text);
+    if (total == null) return;
     final count = _installments.length;
     if (count == 0) return;
     final base = total ~/ count;
@@ -208,10 +216,16 @@ class _EditContractPageState extends State<EditContractPage> {
     for (int i = 0; i < count; i++) {
       _installments[i]['amount'] = (base + (i < rem ? 1 : 0)).toString();
     }
+    _amountsVersion++;
     setState(() {});
   }
 
   void _onRentAmountChanged() {
+    // المستمع يعمل أيضاً عند الضغط على الحقل، فلا نعيد التوزيع
+    // إلا إذا تغيّر المبلغ فعلاً (حتى لا تضيع المبالغ المعدّلة يدوياً)
+    final text = _rentAmountController.text.trim();
+    if (text == _lastRentAmount) return;
+    _lastRentAmount = text;
     _distributeRentAmount();
     _updateEndDate();
   }
@@ -1363,6 +1377,8 @@ class _EditContractPageState extends State<EditContractPage> {
                                                           Icons.attach_money,
                                                           color: _C.goldPrimary),
                                                     ),
+                                                    key: ValueKey(
+                                                        'amount_${index}_$_amountsVersion'),
                                                     initialValue: _installments[index]
                                                         ['amount'],
                                                     keyboardType: TextInputType.number,

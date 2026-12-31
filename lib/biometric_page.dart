@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'home_page.dart';
 import 'login_page.dart';
+import 'services/device_service.dart';
 import 'widgets/app_motion.dart';
 import 'widgets/mascan_logo.dart';
 
@@ -64,14 +65,16 @@ class _BiometricPageState extends State<BiometricPage> {
       );
 
       if (authenticated && mounted) {
-        goHome();
+        goHome(biometric: true);
       }
     } catch (e) {
       debugPrint(e.toString());
     }
   }
 
-  void goHome() {
+  void goHome({bool biometric = false}) {
+    DeviceService.recordLogin(biometric: biometric);
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(

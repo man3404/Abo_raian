@@ -114,6 +114,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim());
+      DeviceService.freshSignIn = true;
 
       final user = FirebaseAuth.instance.currentUser!;
       final doc = await FirebaseFirestore.instance
@@ -159,6 +160,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               (r) => false);
         return;
       }
+      // على الجوال يُسجَّل الدخول بعد تجاوز شاشة البصمة
+      if (kIsWeb) DeviceService.recordLogin();
       // ✅ بدون await: كان يؤخر الدخول ثانية كاملة لكل عقد مستحق
       NotificationService().sendBackgroundNotifications();
       if (mounted) {
